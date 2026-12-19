@@ -7,19 +7,25 @@
 //! 解压全程做路径穿越、条目数、总解压体积与压缩比检查，拒绝把压缩炸弹写进磁盘。
 
 use crate::common;
-use std::io::{Read, Write};
-use std::path::{Path, PathBuf};
 use formatferry_core::error::EngineError;
 use formatferry_core::guard::{ArchiveLimits, FileKind};
 use formatferry_core::model::*;
 use formatferry_core::registry::{Engine, ExecContext};
 use formatferry_core::util::{self, RunOptions};
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
 
 pub struct ArchiveEngine;
 
 impl ArchiveEngine {
     pub fn new() -> Self {
         ArchiveEngine
+    }
+}
+
+impl Default for ArchiveEngine {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -128,7 +134,9 @@ impl Engine for ArchiveEngine {
         match job.op.as_str() {
             "archive.compress" => self.compress(ctx, job),
             "archive.extract" => self.extract(ctx, job),
-            other => Err(EngineError::unsupported(format!("archive engine has no op {other}"))),
+            other => Err(EngineError::unsupported(format!(
+                "archive engine has no op {other}"
+            ))),
         }
     }
 }
@@ -201,7 +209,11 @@ impl ArchiveEngine {
                     .or_else(|| util::find_tool("7za"))
                     .ok_or_else(|| EngineError::tool_missing("7z"))?;
                 let out = common::out_path(ctx, job, "archive", "7z")?;
-                let mut args = vec!["a".to_string(), "-bd".into(), out.to_string_lossy().to_string()];
+                let mut args = vec![
+                    "a".to_string(),
+                    "-bd".into(),
+                    out.to_string_lossy().to_string(),
+                ];
                 for input in &job.inputs {
                     args.push(input.to_string_lossy().to_string());
                 }
@@ -216,7 +228,9 @@ impl ArchiveEngine {
                 ctx.report(100, "packed 7z");
                 Ok(vec![out])
             }
-            other => Err(EngineError::unsupported(format!("unknown archive format: {other}"))),
+            other => Err(EngineError::unsupported(format!(
+                "unknown archive format: {other}"
+            ))),
         }
     }
 
@@ -275,18 +289,18 @@ impl ArchiveEngine {
                         format!("extracted {}/{}", i + 1, total),
                     );
                 }
-                return Ok(written);
+                Ok(written)
             }
             FileKind::Tar => {
                 let reader = std::fs::File::open(input)?;
-                return unpack_tar(ctx, reader, &target_dir, &limits);
+                unpack_tar(ctx, reader, &target_dir, &limits)
             }
             FileKind::Gzip => {
                 let reader = flate2::read::GzDecoder::new(std::fs::File::open(input)?);
                 let buffered = std::io::BufReader::new(reader);
                 // 先用 tar 尝试，失败则作为单文件 gz 解压。
                 match unpack_tar(ctx, buffered, &target_dir, &limits) {
-                    Ok(paths) => return Ok(paths),
+                    Ok(paths) => Ok(paths),
                     Err(_) => {
                         let mut decoder = flate2::read::GzDecoder::new(std::fs::File::open(input)?);
                         let name = input
@@ -297,7 +311,7 @@ impl ArchiveEngine {
                         let mut out = std::fs::File::create(&out_path)?;
                         std::io::copy(&mut decoder, &mut out)?;
                         ctx.report(100, "extracted single gzip stream");
-                        return Ok(vec![out_path]);
+                        Ok(vec![out_path])
                     }
                 }
             }
@@ -336,14 +350,12 @@ impl ArchiveEngine {
                 let mut files = collect_files(&target_dir)?;
                 files.truncate(5000);
                 ctx.report(100, format!("extracted {} file(s)", files.len()));
-                return Ok(files);
+                Ok(files)
             }
-            other => {
-                return Err(EngineError::unsupported(format!(
-                    "unsupported archive kind: {}",
-                    other.as_str()
-                )))
-            }
+            other => Err(EngineError::unsupported(format!(
+                "unsupported archive kind: {}",
+                other.as_str()
+            ))),
         }
     }
 }

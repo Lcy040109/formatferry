@@ -4,9 +4,7 @@
 //! 核心层、服务层、界面层都不需要改动。
 
 use crate::error::EngineError;
-use crate::model::{
-    Availability, Capability, EngineProbe, Job, Limits, OperationInfo, ToolProbe,
-};
+use crate::model::{Availability, Capability, EngineProbe, Job, Limits, OperationInfo, ToolProbe};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -296,6 +294,8 @@ impl Registry {
             }
             map.insert(k.clone(), v.clone());
         }
-        Ok(crate::model::Job::new(&info, inputs, output_dir, map, priority))
+        Ok(crate::model::Job::new(
+            &info, inputs, output_dir, map, priority,
+        ))
     }
 }

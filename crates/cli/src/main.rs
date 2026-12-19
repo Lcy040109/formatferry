@@ -4,14 +4,14 @@
 
 use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
+use formatferry_core::model::{Job, JobState, Limits};
+use formatferry_core::registry::LogSink;
+use formatferry_core::{runner, Store, VERSION};
 use serde_json::{json, Map, Value};
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::Duration;
-use formatferry_core::model::{Job, JobState, Limits};
-use formatferry_core::registry::LogSink;
-use formatferry_core::{runner, Store, VERSION};
 
 #[derive(Parser)]
 #[command(name = "formatferry", version = VERSION, about = "FormatFerry — offline-first file conversion")]
@@ -107,7 +107,7 @@ fn probe(json_out: bool) -> Result<()> {
         std::env::consts::OS,
         std::env::consts::ARCH
     );
-    println!("{:<14} {:<10} {}", "ENGINE", "STATUS", "DETAIL");
+    println!("{:<14} {:<10} DETAIL", "ENGINE", "STATUS");
     if let Some(engines) = matrix["engines"].as_array() {
         for engine in engines {
             let id = engine["id"].as_str().unwrap_or("?");
@@ -116,7 +116,12 @@ fn probe(json_out: bool) -> Result<()> {
                 .as_str()
                 .or_else(|| engine["reason_en"].as_str())
                 .unwrap_or("-");
-            println!("{:<14} {:<10} {}", id, if ok { "ready" } else { "missing" }, detail);
+            println!(
+                "{:<14} {:<10} {}",
+                id,
+                if ok { "ready" } else { "missing" },
+                detail
+            );
         }
     }
     let counts = &matrix["counts"];
@@ -129,7 +134,10 @@ fn probe(json_out: bool) -> Result<()> {
 
 fn ops(category: Option<String>) -> Result<()> {
     let registry = formatferry_engines::default_registry();
-    println!("{:<28} {:<10} {:<10} {}", "OPERATION", "CATEGORY", "STATUS", "OUT");
+    println!(
+        "{:<28} {:<10} {:<10} OUT",
+        "OPERATION", "CATEGORY", "STATUS"
+    );
     for cap in registry.capabilities() {
         if let Some(filter) = &category {
             if cap.operation.category.as_str() != filter {
@@ -140,7 +148,9 @@ fn ops(category: Option<String>) -> Result<()> {
             formatferry_core::model::Availability::Available => "ready".to_string(),
             formatferry_core::model::Availability::ToolMissing { tool, .. } => format!("no:{tool}"),
             formatferry_core::model::Availability::Planned { .. } => "planned".into(),
-            formatferry_core::model::Availability::PlatformUnsupported { .. } => "unsupported".into(),
+            formatferry_core::model::Availability::PlatformUnsupported { .. } => {
+                "unsupported".into()
+            }
         };
         println!(
             "{:<28} {:<10} {:<10} .{}",

@@ -10,20 +10,26 @@
 //! 当前以「图片版文档」实现并标注限制，绝不假装是原生可编辑转换。
 
 use crate::common;
-use lopdf::content::{Content, Operation};
-use lopdf::{dictionary, Document, Object, ObjectId, Stream};
-use std::collections::HashMap;
-use std::path::{Path, PathBuf};
 use formatferry_core::error::{EngineError, EngineErrorKind};
 use formatferry_core::model::*;
 use formatferry_core::registry::{Engine, ExecContext, PlannedOp};
 use formatferry_core::util::{self, RunOptions};
+use lopdf::content::{Content, Operation};
+use lopdf::{dictionary, Document, Object, ObjectId, Stream};
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 
 pub struct LopdfEngine;
 
 impl LopdfEngine {
     pub fn new() -> Self {
         LopdfEngine
+    }
+}
+
+impl Default for LopdfEngine {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -310,7 +316,9 @@ impl Engine for LopdfEngine {
             "pdf.to_text" => self.to_text(ctx, job),
             "pdf.extract_images" => self.extract_images(ctx, job),
             "pdf.decrypt" => self.decrypt(ctx, job),
-            other => Err(EngineError::unsupported(format!("pdf engine has no op {other}"))),
+            other => Err(EngineError::unsupported(format!(
+                "pdf engine has no op {other}"
+            ))),
         }
     }
 }
@@ -323,9 +331,8 @@ fn load(path: &Path) -> Result<Document, EngineError> {
 
 fn save(doc: &mut Document, path: &Path) -> Result<(), EngineError> {
     doc.renumber_objects();
-    doc.save(path).map_err(|e| {
-        EngineError::internal(format!("cannot write PDF {}: {e}", path.display()))
-    })?;
+    doc.save(path)
+        .map_err(|e| EngineError::internal(format!("cannot write PDF {}: {e}", path.display())))?;
     Ok(())
 }
 
@@ -406,10 +413,7 @@ fn inherited_attr(src: &Document, page_id: ObjectId, key: &[u8]) -> Option<Objec
 }
 
 /// 用指定页面组装一个新的 PDF 文档（保持给定顺序）。
-pub fn build_subset(
-    src: &Document,
-    pages: &[ObjectId],
-) -> Result<Document, EngineError> {
+pub fn build_subset(src: &Document, pages: &[ObjectId]) -> Result<Document, EngineError> {
     let mut dst = Document::with_version("1.5");
     let mut counter: u32 = 1;
     let pages_id = (counter, 0u16);
@@ -486,14 +490,8 @@ impl LopdfEngine {
         for (doc_idx, (src, pages)) in pages_by_doc.iter().enumerate() {
             for page_id in pages {
                 ctx.check_cancel()?;
-                let new_id = clone_ref_keyed(
-                    src,
-                    *page_id,
-                    &mut dst,
-                    &mut map,
-                    doc_idx,
-                    &mut counter,
-                );
+                let new_id =
+                    clone_ref_keyed(src, *page_id, &mut dst, &mut map, doc_idx, &mut counter);
                 if let Some(value) = inherited_attr(src, *page_id, b"MediaBox") {
                     let copied = copy_obj(src, &value, &mut dst, &mut HashMap::new(), &mut counter);
                     if let Ok(d) = dst.get_dictionary_mut(new_id) {
@@ -557,7 +555,9 @@ impl LopdfEngine {
                 }
             }
             other => {
-                return Err(EngineError::unsupported(format!("unknown split mode: {other}")))
+                return Err(EngineError::unsupported(format!(
+                    "unknown split mode: {other}"
+                )))
             }
         }
         if groups.len() > 200 {
@@ -687,13 +687,30 @@ impl LopdfEngine {
             let media = doc
                 .get_dictionary(*page_id)
                 .ok()
-                .and_then(|d| d.get(b"MediaBox").ok().and_then(|o| o.as_array().ok()).cloned())
+                .and_then(|d| {
+                    d.get(b"MediaBox")
+                        .ok()
+                        .and_then(|o| o.as_array().ok())
+                        .cloned()
+                })
                 .map(|arr| {
                     (
-                        arr.first().and_then(|o| o.as_f32().ok()).map(|v| v as f64).unwrap_or(0.0),
-                        arr.get(1).and_then(|o| o.as_f32().ok()).map(|v| v as f64).unwrap_or(0.0),
-                        arr.get(2).and_then(|o| o.as_f32().ok()).map(|v| v as f64).unwrap_or(595.0),
-                        arr.get(3).and_then(|o| o.as_f32().ok()).map(|v| v as f64).unwrap_or(842.0),
+                        arr.first()
+                            .and_then(|o| o.as_f32().ok())
+                            .map(|v| v as f64)
+                            .unwrap_or(0.0),
+                        arr.get(1)
+                            .and_then(|o| o.as_f32().ok())
+                            .map(|v| v as f64)
+                            .unwrap_or(0.0),
+                        arr.get(2)
+                            .and_then(|o| o.as_f32().ok())
+                            .map(|v| v as f64)
+                            .unwrap_or(595.0),
+                        arr.get(3)
+                            .and_then(|o| o.as_f32().ok())
+                            .map(|v| v as f64)
+                            .unwrap_or(842.0),
                     )
                 })
                 .unwrap_or((0.0, 0.0, 595.0, 842.0));
@@ -717,7 +734,10 @@ impl LopdfEngine {
                     Operation::new("q", vec![]),
                     Operation::new("gs", vec![Object::Name(b"GS0".to_vec())]),
                     Operation::new("BT", vec![]),
-                    Operation::new("Tf", vec![Object::Name(b"F1".to_vec()), Object::Real(size as f32)]),
+                    Operation::new(
+                        "Tf",
+                        vec![Object::Name(b"F1".to_vec()), Object::Real(size as f32)],
+                    ),
                     Operation::new(
                         "Tm",
                         vec![
@@ -734,7 +754,9 @@ impl LopdfEngine {
                     Operation::new("Q", vec![]),
                 ],
             };
-            let stream = content.encode().map_err(|e| EngineError::internal(e.to_string()))?;
+            let stream = content
+                .encode()
+                .map_err(|e| EngineError::internal(e.to_string()))?;
             doc.add_page_contents(*page_id, stream)
                 .map_err(|e| EngineError::internal(e.to_string()))?;
 
@@ -973,7 +995,7 @@ impl LopdfEngine {
         let password = job.param_str("password").unwrap_or_default();
         let mut doc = load(&job.inputs[0])?;
         if doc.is_encrypted() {
-            doc.decrypt(password.as_bytes())
+            doc.decrypt(password.as_str())
                 .map_err(|e| EngineError::invalid_input(format!("decryption failed: {e}")))?;
             doc.trailer.remove(b"Encrypt");
             doc.trailer.remove(b"ID");
@@ -1017,9 +1039,9 @@ fn copy_obj_keyed(
     counter: &mut u32,
 ) -> Object {
     match obj {
-        Object::Reference(id) => Object::Reference(clone_ref_keyed(
-            src, *id, dst, map, doc_idx, counter,
-        )),
+        Object::Reference(id) => {
+            Object::Reference(clone_ref_keyed(src, *id, dst, map, doc_idx, counter))
+        }
         Object::Array(items) => Object::Array(
             items
                 .iter()
@@ -1029,14 +1051,20 @@ fn copy_obj_keyed(
         Object::Dictionary(d) => {
             let mut out = lopdf::Dictionary::new();
             for (k, v) in d.iter() {
-                out.set(k.clone(), copy_obj_keyed(src, v, dst, map, doc_idx, counter));
+                out.set(
+                    k.clone(),
+                    copy_obj_keyed(src, v, dst, map, doc_idx, counter),
+                );
             }
             Object::Dictionary(out)
         }
         Object::Stream(s) => {
             let mut dict = lopdf::Dictionary::new();
             for (k, v) in s.dict.iter() {
-                dict.set(k.clone(), copy_obj_keyed(src, v, dst, map, doc_idx, counter));
+                dict.set(
+                    k.clone(),
+                    copy_obj_keyed(src, v, dst, map, doc_idx, counter),
+                );
             }
             Object::Stream(Stream {
                 dict,
@@ -1075,8 +1103,7 @@ pub fn images_to_pdf(images: &[(PathBuf, u32, u32)], out: &Path) -> Result<(), E
         let page_w = 595.0f32;
         let page_h = 842.0f32;
         let margin = 24.0f32;
-        let scale = ((page_w - 2.0 * margin) / *w as f32)
-            .min((page_h - 2.0 * margin) / *h as f32);
+        let scale = ((page_w - 2.0 * margin) / *w as f32).min((page_h - 2.0 * margin) / *h as f32);
         let draw_w = *w as f32 * scale;
         let draw_h = *h as f32 * scale;
         let x = (page_w - draw_w) / 2.0;

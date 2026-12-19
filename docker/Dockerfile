@@ -10,7 +10,9 @@
 # 运行：
 #   docker run -p 8787:8787 -v formatferry-data:/data -e FORMATFERRY_TOKEN=change-me formatferry:0.1.0
 
-ARG RUST_IMAGE=rust:1.83-bookworm
+# 1.90+ 才能解析 time 0.3.55 的 Cargo.toml（manifest 里用到了较新的 cargo 语法），
+# 也是 rusqlite 0.41 / libsqlite3-sys 0.39 要求的最低版本。
+ARG RUST_IMAGE=rust:1.90-bookworm
 FROM ${RUST_IMAGE} AS builder
 
 WORKDIR /src

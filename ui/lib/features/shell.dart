@@ -101,7 +101,7 @@ class _HomeShellState extends State<HomeShell> {
                       padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
                       child: extendedRail
                           ? BrandLockup(size: 30, chinese: chinese)
-                          : FormatFerryLogo(size: 28),
+                          : const FormatFerryLogo(size: 28),
                     ),
                     Expanded(
                       child: NavigationRail(

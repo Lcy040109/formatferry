@@ -59,7 +59,9 @@ impl Store {
                  v TEXT NOT NULL
              );",
         )?;
-        Ok(Store { conn: Mutex::new(conn) })
+        Ok(Store {
+            conn: Mutex::new(conn),
+        })
     }
 
     fn lock(&self) -> Result<std::sync::MutexGuard<'_, Connection>, CoreError> {
@@ -131,8 +133,8 @@ impl Store {
                 }
             }
             _ => {
-                let mut stmt = conn
-                    .prepare("SELECT payload FROM jobs ORDER BY created_at DESC LIMIT ?1")?;
+                let mut stmt =
+                    conn.prepare("SELECT payload FROM jobs ORDER BY created_at DESC LIMIT ?1")?;
                 let rows = stmt.query_map(params![limit as i64], |r| r.get::<_, String>(0))?;
                 for row in rows {
                     jobs.push(serde_json::from_str(&row?)?);
@@ -223,7 +225,7 @@ impl Store {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::{OperationInfo, Category};
+    use crate::model::{Category, OperationInfo};
     use serde_json::Map;
     use std::path::PathBuf;
 

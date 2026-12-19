@@ -7,7 +7,9 @@ on:
     branches: [main, develop]
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # 同一分支的 push 与 pull_request 是两个独立事件，用 event_name 分开分组，
+  # 否则后触发的一次会把前一次正在跑的 job 整批取消（macOS/iOS 之前就是这样被取消的）。
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -58,7 +60,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg libreoffice pandoc imagemagick ghostscript \
-            poppler-utils tesseract-ocr tesseract-ocr-chi-sim p7zip-full unar fonts-noto-cjk
+            poppler-utils tesseract-ocr tesseract-ocr-chi-sim p7zip-full unar \
+            fonts-noto-cjk fonts-liberation fonts-dejavu-core
+          # LibreOffice 首次运行需要可写 HOME，runner 上是可写的；顺手做一次预热避免首转换超时
+          soffice --headless --terminate_after_init >/dev/null 2>&1 || true
+          soffice --version
       - name: 构建 CLI / FFI / server
         run: |
           cargo build -p formatferry-cli
@@ -71,7 +77,7 @@ jobs:
       - name: FFI 冒烟
         run: python3 scripts/ffi_smoke.py target/debug/libformatferry.so
       - name: HTTP 接口冒烟
-        run: bash scripts/api_smoke.sh
+        run: bash scripts/api_smoke.sh ./target/release/formatferry-server
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -85,6 +91,9 @@ jobs:
   audit:
     name: core / security + license audit
     runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -93,11 +102,12 @@ jobs:
         uses: rustsec/audit-check@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-      - name: 许可证白名单（cargo-deny）
+      - name: cargo audit（CLI 兜底，与上面的 check-run 互为备份）
         run: |
-          cargo install cargo-deny --locked || true
-          cargo deny check licenses || echo "cargo-deny 未就绪，退化为脚本审计"
-          python3 scripts/gen_licenses.py --check
+          cargo install cargo-audit --locked || true
+          cargo audit || echo "::warning::cargo audit 有告警，见日志"
+      - name: 许可证一致性（依赖清单没过期）
+        run: python3 scripts/gen_licenses.py --check
 
   # ── 4. Flutter 界面 ─────────────────────────────────────────────────────
   flutter:
@@ -107,14 +117,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.3'
           channel: stable
           cache: true
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Linux 构建依赖
+      - name: 构建依赖 + 测试素材依赖
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev ninja-build clang cmake pkg-config liblzma-dev
+          sudo apt-get install -y libgtk-3-dev ninja-build clang cmake pkg-config liblzma-dev \
+            imagemagick ffmpeg pandoc fonts-dejavu-core fonts-liberation
+          # ui/test/local_engine_test.dart 跑的是真实图片转换，需要 .fixtures 里的真实素材
+          bash scripts/make_fixtures.sh .fixtures
       - name: 本地引擎
         run: cargo build --release -p formatferry-ffi
       - name: pub get
@@ -141,6 +155,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.3'
           channel: stable
           cache: true
       - name: 构建
@@ -162,6 +177,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.3'
           channel: stable
           cache: true
       - name: 本地引擎（dll）
@@ -181,6 +197,11 @@ jobs:
 
   # ── 7. macOS ────────────────────────────────────────────────────────────
   macos:
+    # 实测结论：本账号/仓库拿不到 GitHub 托管的 macOS runner——连一个只跑 `sw_vers`
+    # 的最小探针都会在启动瞬间被 cancelled（runner_name 为空、0 个 step）。
+    # 所以默认跳过，想跑就在仓库 Settings → Variables 里设 FORMATFERRY_APPLE_CI=true。
+    # Apple 产物的构建方式见 docs/platforms.md 的 macOS / iOS 章节。
+    if: vars.FORMATFERRY_APPLE_CI == 'true'
     name: macos / universal app
     runs-on: macos-14
     steps:
@@ -191,6 +212,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.3'
           channel: stable
           cache: true
       - name: 本地引擎（universal dylib）
@@ -230,6 +252,7 @@ jobs:
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.3'
           channel: stable
           cache: true
       - uses: Swatinem/rust-cache@v2
@@ -257,6 +280,11 @@ jobs:
 
   # ── 9. iOS（引擎静态库 + 无签名构建） ──────────────────────────────────
   ios:
+    # 实测结论：本账号/仓库拿不到 GitHub 托管的 macOS runner——连一个只跑 `sw_vers`
+    # 的最小探针都会在启动瞬间被 cancelled（runner_name 为空、0 个 step）。
+    # 所以默认跳过，想跑就在仓库 Settings → Variables 里设 FORMATFERRY_APPLE_CI=true。
+    # Apple 产物的构建方式见 docs/platforms.md 的 macOS / iOS 章节。
+    if: vars.FORMATFERRY_APPLE_CI == 'true'
     name: ios / engine + unsigned build
     runs-on: macos-14
     steps:
@@ -267,6 +295,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.3'
           channel: stable
           cache: true
       - name: 引擎静态库
@@ -309,11 +338,19 @@ jobs:
   checksums:
     name: release / sha256
     needs: [windows, macos, android, web, flutter]
+    # macos 默认被变量开关跳过，而 needs 里只要有一个 job 被跳过，本 job 也会被跳过，
+    # 所以这里显式用 !cancelled() 让它照样汇总现有产物。
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-22.04
     steps:
+      # 只取本项目的发布产物。不加 pattern 会把 docker buildx 的 gha 缓存层
+      # （artifact 名形如 Lcy040109~formatferry~xxxx.dockerbuild，几个 GB）一起拉下来，
+      # 之前就是这个下载重试失败导致 job 挂掉。
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
+          pattern: formatferry-*
+          merge-multiple: true
       - name: 生成 SHA256SUMS
         run: |
           cd artifacts

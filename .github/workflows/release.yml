@@ -42,6 +42,9 @@ jobs:
             name: windows-x64
           - os: macos-14
             name: macos-universal
+    # macOS 条目在拿不到托管 macOS runner 的账号上会被平台直接 cancelled，
+    # 用 continue-on-error 保证它不会拖垮整次 Release（产物缺失会写进 Release 说明）。
+    continue-on-error: ${{ matrix.os == 'macos-14' }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -49,6 +52,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.3'
           channel: stable
           cache: true
       - name: Linux 构建
@@ -90,6 +94,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.3'
           channel: stable
           cache: true
       - run: |
@@ -137,9 +142,11 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+      # 同 ci.yml：只取发布产物，避免把 docker buildx 的 gha 缓存层当成 Release 附件下载。
       - uses: actions/download-artifact@v4
         with:
           path: dist
+          pattern: formatferry-*
           merge-multiple: true
       - name: SHA256
         run: |

@@ -54,7 +54,9 @@
 |---|---|---|
 | Linux x86_64 | ✅ 本机真实构建并运行 | `ui/build/linux/x64/release/bundle`、`docs/screenshots/*` |
 | Web / PWA | ✅ 本机真实构建并连服务端运行 | `ui/build/web`，截图 `web-pwa.png`（39/45 操作、6 个引擎） |
-| Windows / macOS / Android / iOS | 🧩 工程与原生库加载就绪，由 CI 在对应 runner 构建 | `.github/workflows/ci.yml` 的 windows / macos / android / ios job |
+| Windows | ✅ CI 真实构建通过 | `ci.yml` 的 windows job 产出便携 ZIP |
+| Android | 🧩 CI 构建中（真实修复循环在用 APK/AAB 验证） | `ci.yml` 的 android job：cargo-ndk 三 ABI + split-per-abi |
+| macOS / iOS | ⛔ 未验证：本账号拿不到 GitHub 托管 macOS runner | 最小探针（只跑 `sw_vers`）也会在启动瞬间被 cancelled（runner_name 为空、0 step）；工程与构建脚本齐备，`ci.yml` 的 macos / ios job 由 `FORMATFERRY_APPLE_CI=true` 变量开关控制，需要你有 Mac 或自建 runner 才能真正跑 |
 | iOS 签名 IPA、Windows MSI | ⛔ 本环境无证书与 Inno Setup | 脚本与工作流已备好，需用户提供证书 |
 
 ## 阶段六：局域网服务与自托管

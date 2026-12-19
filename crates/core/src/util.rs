@@ -81,7 +81,13 @@ pub fn find_tool(tool: &str) -> Option<PathBuf> {
     }
     #[cfg(not(windows))]
     {
-        for dir in ["/usr/local/bin", "/usr/bin", "/bin", "/opt/homebrew/bin", "/snap/bin"] {
+        for dir in [
+            "/usr/local/bin",
+            "/usr/bin",
+            "/bin",
+            "/opt/homebrew/bin",
+            "/snap/bin",
+        ] {
             for name in exe_names(tool) {
                 let candidate = PathBuf::from(dir).join(&name);
                 if candidate.is_file() {
@@ -437,7 +443,10 @@ mod tests {
 
     #[test]
     fn command_display_masks_home() {
-        let disp = display_command(Path::new("/usr/bin/ffmpeg"), &["-i".into(), "/root/a.mp4".into()]);
+        let disp = display_command(
+            Path::new("/usr/bin/ffmpeg"),
+            &["-i".into(), "/root/a.mp4".into()],
+        );
         assert!(disp.starts_with("ffmpeg -i"));
     }
 

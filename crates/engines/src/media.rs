@@ -4,23 +4,33 @@
 //! 无法探测时长时进度保持 0 并在消息里说明“进度未知”，绝不编造百分比。
 
 use crate::common;
-use std::path::{Path, PathBuf};
-use std::sync::atomic::AtomicBool;
-use std::sync::{Arc, Mutex};
-use std::time::Duration;
 use formatferry_core::error::{EngineError, EngineErrorKind};
 use formatferry_core::model::*;
 use formatferry_core::registry::{Engine, ExecContext, PlannedOp};
 use formatferry_core::util::{self, RunOptions};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
-const VIDEO_EXTS: &[&str] = &["mp4", "mkv", "avi", "mov", "wmv", "flv", "webm", "ts", "m4v"];
-const AUDIO_EXTS: &[&str] = &["mp3", "wav", "flac", "aac", "m4a", "ogg", "opus", "wma", "aiff"];
+const VIDEO_EXTS: &[&str] = &[
+    "mp4", "mkv", "avi", "mov", "wmv", "flv", "webm", "ts", "m4v",
+];
+const AUDIO_EXTS: &[&str] = &[
+    "mp3", "wav", "flac", "aac", "m4a", "ogg", "opus", "wma", "aiff",
+];
 
 pub struct FfmpegEngine;
 
 impl FfmpegEngine {
     pub fn new() -> Self {
         FfmpegEngine
+    }
+}
+
+impl Default for FfmpegEngine {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -230,7 +240,7 @@ impl Engine for FfmpegEngine {
                     Category::Audio,
                     "音频格式转换",
                     "Convert audio",
-                    &AUDIO_EXTS,
+                    AUDIO_EXTS,
                     1,
                     1,
                     "mp3",
@@ -250,7 +260,7 @@ impl Engine for FfmpegEngine {
                     Category::Audio,
                     "音频裁剪",
                     "Trim audio",
-                    &AUDIO_EXTS,
+                    AUDIO_EXTS,
                     1,
                     1,
                     "mp3",
@@ -269,7 +279,7 @@ impl Engine for FfmpegEngine {
                     Category::Audio,
                     "音频合并（顺序拼接）",
                     "Merge audio",
-                    &AUDIO_EXTS,
+                    AUDIO_EXTS,
                     2,
                     30,
                     "mp3",
@@ -287,7 +297,7 @@ impl Engine for FfmpegEngine {
                     Category::Audio,
                     "音量归一化",
                     "Normalize volume",
-                    &AUDIO_EXTS,
+                    AUDIO_EXTS,
                     1,
                     1,
                     "mp3",
@@ -340,7 +350,9 @@ impl Engine for FfmpegEngine {
             "media.audio.trim" => self.audio_trim(ctx, job, &ffmpeg, duration),
             "media.audio.merge" => self.audio_merge(ctx, job, &ffmpeg),
             "media.audio.normalize" => self.audio_normalize(ctx, job, &ffmpeg, duration),
-            other => Err(EngineError::unsupported(format!("ffmpeg engine has no op {other}"))),
+            other => Err(EngineError::unsupported(format!(
+                "ffmpeg engine has no op {other}"
+            ))),
         }
     }
 }
@@ -388,9 +400,7 @@ impl FfmpegEngine {
                 (util::parse_ffmpeg_progress(&buf), duration)
             {
                 let pct = ((processed / total) * 100.0).clamp(0.0, 99.0) as u8;
-                let speed_text = speed
-                    .map(|s| format!(" {s:.2}x"))
-                    .unwrap_or_default();
+                let speed_text = speed.map(|s| format!(" {s:.2}x")).unwrap_or_default();
                 progress(
                     pct,
                     &format!("{label_owned} {processed:.1}s/{total:.1}s{speed_text}"),
@@ -413,14 +423,29 @@ impl FfmpegEngine {
         Ok(())
     }
 
-    fn audio_codec_args(format: &str, bitrate_kbps: i64, sample_rate: &str, channels: &str) -> Vec<String> {
+    fn audio_codec_args(
+        format: &str,
+        bitrate_kbps: i64,
+        sample_rate: &str,
+        channels: &str,
+    ) -> Vec<String> {
         let mut args = Vec::new();
         match format {
             "mp3" => {
-                args.extend(["-c:a".into(), "libmp3lame".into(), "-b:a".into(), format!("{bitrate_kbps}k")]);
+                args.extend([
+                    "-c:a".into(),
+                    "libmp3lame".into(),
+                    "-b:a".into(),
+                    format!("{bitrate_kbps}k"),
+                ]);
             }
             "aac" | "m4a" => {
-                args.extend(["-c:a".into(), "aac".into(), "-b:a".into(), format!("{bitrate_kbps}k")]);
+                args.extend([
+                    "-c:a".into(),
+                    "aac".into(),
+                    "-b:a".into(),
+                    format!("{bitrate_kbps}k"),
+                ]);
             }
             "flac" => {
                 args.extend(["-c:a".into(), "flac".into()]);
@@ -429,10 +454,20 @@ impl FfmpegEngine {
                 args.extend(["-c:a".into(), "pcm_s16le".into()]);
             }
             "ogg" => {
-                args.extend(["-c:a".into(), "libvorbis".into(), "-b:a".into(), format!("{bitrate_kbps}k")]);
+                args.extend([
+                    "-c:a".into(),
+                    "libvorbis".into(),
+                    "-b:a".into(),
+                    format!("{bitrate_kbps}k"),
+                ]);
             }
             "opus" => {
-                args.extend(["-c:a".into(), "libopus".into(), "-b:a".into(), format!("{bitrate_kbps}k")]);
+                args.extend([
+                    "-c:a".into(),
+                    "libopus".into(),
+                    "-b:a".into(),
+                    format!("{bitrate_kbps}k"),
+                ]);
             }
             _ => {
                 args.extend(["-c:a".into(), "copy".into()]);
@@ -461,17 +496,16 @@ impl FfmpegEngine {
         let width = common::clamp_i64(job, "width", 0, 0, 7680);
         let fps = common::clamp_i64(job, "fps", 0, 0, 240);
         if !["mp4", "mkv", "webm", "mov"].contains(&format.as_str()) {
-            return Err(EngineError::unsupported(format!("unsupported container: {format}")));
+            return Err(EngineError::unsupported(format!(
+                "unsupported container: {format}"
+            )));
         }
         let input = &job.inputs[0];
         let output = common::out_path(ctx, job, "convert", &format)?;
 
         let mut args = vec!["-i".to_string(), input.to_string_lossy().to_string()];
         if width > 0 {
-            args.extend([
-                "-vf".into(),
-                format!("scale={width}:-2:flags=lanczos"),
-            ]);
+            args.extend(["-vf".into(), format!("scale={width}:-2:flags=lanczos")]);
         }
         if fps > 0 && width == 0 {
             args.extend(["-vf".into(), format!("fps={fps}")]);
@@ -539,7 +573,12 @@ impl FfmpegEngine {
         }
 
         if effective_codec == "vp9" {
-            args.extend(["-c:a".into(), "libopus".into(), "-b:a".into(), "128k".into()]);
+            args.extend([
+                "-c:a".into(),
+                "libopus".into(),
+                "-b:a".into(),
+                "128k".into(),
+            ]);
         } else {
             args.extend(["-c:a".into(), "aac".into(), "-b:a".into(), "160k".into()]);
         }
@@ -572,9 +611,7 @@ impl FfmpegEngine {
         let mut args = vec!["-i".to_string(), input.to_string_lossy().to_string()];
         let mut filters = Vec::new();
         if max_height > 0 {
-            filters.push(format!(
-                "scale=-2:'min({max_height},ih)':flags=lanczos"
-            ));
+            filters.push(format!("scale=-2:'min({max_height},ih)':flags=lanczos"));
         }
         if !filters.is_empty() {
             args.extend(["-vf".into(), filters.join(",")]);
@@ -590,14 +627,17 @@ impl FfmpegEngine {
             "yuv420p".into(),
         ]);
         if let Some(bitrate) = source_bitrate {
-            let cap = (bitrate as f64 * match level.as_str() {
-                "light" => 0.8,
-                "strong" => 0.35,
-                _ => 0.55,
-            }) as u64;
+            let cap = (bitrate as f64
+                * match level.as_str() {
+                    "light" => 0.8,
+                    "strong" => 0.35,
+                    _ => 0.55,
+                }) as u64;
             args.extend(["-maxrate".into(), format!("{}k", cap.max(200))]);
             args.extend(["-bufsize".into(), format!("{}k", (cap * 2).max(400))]);
-            ctx.note(format!("source bitrate ≈ {bitrate} kbps, maxrate = {cap} kbps"));
+            ctx.note(format!(
+                "source bitrate ≈ {bitrate} kbps, maxrate = {cap} kbps"
+            ));
         }
         args.extend(["-c:a".into(), "aac".into(), "-b:a".into(), "128k".into()]);
         args.extend(["-movflags".into(), "+faststart".into()]);
@@ -747,7 +787,15 @@ impl FfmpegEngine {
         ffmpeg: &Path,
         duration: Option<f64>,
     ) -> Result<Vec<PathBuf>, EngineError> {
-        self.encode_audio(ctx, job, ffmpeg, duration, "extracted", &job.inputs[0], None)
+        self.encode_audio(
+            ctx,
+            job,
+            ffmpeg,
+            duration,
+            "extracted",
+            &job.inputs[0],
+            None,
+        )
     }
 
     fn audio_convert(
@@ -757,7 +805,15 @@ impl FfmpegEngine {
         ffmpeg: &Path,
         duration: Option<f64>,
     ) -> Result<Vec<PathBuf>, EngineError> {
-        self.encode_audio(ctx, job, ffmpeg, duration, "converted", &job.inputs[0], None)
+        self.encode_audio(
+            ctx,
+            job,
+            ffmpeg,
+            duration,
+            "converted",
+            &job.inputs[0],
+            None,
+        )
     }
 
     fn audio_trim(
@@ -777,7 +833,15 @@ impl FfmpegEngine {
             (Some(d), _) => Some((d - start).max(0.0)),
             _ => None,
         };
-        self.encode_audio(ctx, job, ffmpeg, total, "trimmed", &job.inputs[0], Some((start, end)))
+        self.encode_audio(
+            ctx,
+            job,
+            ffmpeg,
+            total,
+            "trimmed",
+            &job.inputs[0],
+            Some((start, end)),
+        )
     }
 
     fn audio_merge(
@@ -811,7 +875,12 @@ impl FfmpegEngine {
             labels.join(""),
             job.inputs.len()
         ));
-        args.extend(["-filter_complex".into(), filter, "-map".into(), "[aout]".into()]);
+        args.extend([
+            "-filter_complex".into(),
+            filter,
+            "-map".into(),
+            "[aout]".into(),
+        ]);
         args.extend(Self::audio_codec_args(&format, bitrate, "0", "0"));
         let output = common::out_path(ctx, job, "merged", &format)?;
         args.push(output.to_string_lossy().to_string());
@@ -831,10 +900,7 @@ impl FfmpegEngine {
         let input = &job.inputs[0];
         let output = common::out_path(ctx, job, "normalized", &format)?;
         let mut args = vec!["-i".to_string(), input.to_string_lossy().to_string()];
-        args.extend([
-            "-af".into(),
-            format!("loudnorm=I={target}:TP=-1.5:LRA=11"),
-        ]);
+        args.extend(["-af".into(), format!("loudnorm=I={target}:TP=-1.5:LRA=11")]);
         args.extend(Self::audio_codec_args(&format, 192, "0", "0"));
         args.push(output.to_string_lossy().to_string());
         Self::run_ffmpeg(ctx, ffmpeg, args, duration, "normalizing")?;
@@ -853,9 +919,7 @@ impl FfmpegEngine {
     ) -> Result<Vec<PathBuf>, EngineError> {
         let format = job.param_str("format").unwrap_or_else(|| "mp3".into());
         let bitrate = common::clamp_i64(job, "bitrate_kbps", 192, 32, 512);
-        let sample_rate = job
-            .param_str("sample_rate")
-            .unwrap_or_else(|| "0".into());
+        let sample_rate = job.param_str("sample_rate").unwrap_or_else(|| "0".into());
         let channels = job.param_str("channels").unwrap_or_else(|| "0".into());
         if !["mp3", "wav", "flac", "aac", "m4a", "ogg", "opus"].contains(&format.as_str()) {
             return Err(EngineError::unsupported(format!(
@@ -874,7 +938,12 @@ impl FfmpegEngine {
             }
         }
         args.push("-vn".into());
-        args.extend(Self::audio_codec_args(&format, bitrate, &sample_rate, &channels));
+        args.extend(Self::audio_codec_args(
+            &format,
+            bitrate,
+            &sample_rate,
+            &channels,
+        ));
         args.push(output.to_string_lossy().to_string());
         Self::run_ffmpeg(ctx, ffmpeg, args, duration, "encoding audio")?;
         Ok(vec![output])
