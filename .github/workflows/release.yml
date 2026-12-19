@@ -42,6 +42,9 @@ jobs:
             name: windows-x64
           - os: macos-14
             name: macos-universal
+    # macOS 条目在拿不到托管 macOS runner 的账号上会被平台直接 cancelled，
+    # 用 continue-on-error 保证它不会拖垮整次 Release（产物缺失会写进 Release 说明）。
+    continue-on-error: ${{ matrix.os == 'macos-14' }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

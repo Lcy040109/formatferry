@@ -53,6 +53,16 @@ subprojects {
     }
 }
 
+// AGP 9 自带的 lint 在这些第三方 Flutter 插件模块上会直接崩（JavaDocParser 的
+// NoSuchMethodError，属于 lint 自身的 bug），release 构建会因此以
+// "Execution failed for task ':<plugin>:lintVitalAnalyzeRelease'" 失败。
+// 我们在 CI 里用 `flutter analyze` 对 Dart 代码做静态检查、用 clippy 检查 Rust，
+// 插件里的 Java/Kotlin 是上游代码，不归本项目质量门禁管，所以这里统一关掉 lint 分析任务。
+subprojects {
+    tasks.matching { it.name.startsWith("lintVital") || it.name.startsWith("lintAnalyze") }
+        .configureEach { enabled = false }
+}
+
 subprojects {
     project.evaluationDependsOn(":app")
 }

@@ -197,6 +197,11 @@ jobs:
 
   # ── 7. macOS ────────────────────────────────────────────────────────────
   macos:
+    # 实测结论：本账号/仓库拿不到 GitHub 托管的 macOS runner——连一个只跑 `sw_vers`
+    # 的最小探针都会在启动瞬间被 cancelled（runner_name 为空、0 个 step）。
+    # 所以默认跳过，想跑就在仓库 Settings → Variables 里设 FORMATFERRY_APPLE_CI=true。
+    # Apple 产物的构建方式见 docs/platforms.md 的 macOS / iOS 章节。
+    if: vars.FORMATFERRY_APPLE_CI == 'true'
     name: macos / universal app
     runs-on: macos-14
     steps:
@@ -275,6 +280,11 @@ jobs:
 
   # ── 9. iOS（引擎静态库 + 无签名构建） ──────────────────────────────────
   ios:
+    # 实测结论：本账号/仓库拿不到 GitHub 托管的 macOS runner——连一个只跑 `sw_vers`
+    # 的最小探针都会在启动瞬间被 cancelled（runner_name 为空、0 个 step）。
+    # 所以默认跳过，想跑就在仓库 Settings → Variables 里设 FORMATFERRY_APPLE_CI=true。
+    # Apple 产物的构建方式见 docs/platforms.md 的 macOS / iOS 章节。
+    if: vars.FORMATFERRY_APPLE_CI == 'true'
     name: ios / engine + unsigned build
     runs-on: macos-14
     steps:
