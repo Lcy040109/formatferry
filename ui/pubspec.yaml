@@ -32,3 +32,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    # 品牌资源：由 assets/branding/generate_icons.py 从官方 Logo 派生
+    - assets/branding/

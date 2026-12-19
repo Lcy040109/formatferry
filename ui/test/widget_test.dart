@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:formatferry/app.dart';
+import 'package:formatferry/design/logo.dart';
 import 'package:formatferry/data/local_engine.dart';
 import 'package:formatferry/state/app_state.dart';
 import 'package:formatferry/state/settings.dart';
@@ -67,6 +68,8 @@ void main() {
     );
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    // 启动页使用官方 Logo + 不确定进度条（不再显示伪造进度百分比）
+    expect(find.byType(FormatFerrySplash), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
   });
 }

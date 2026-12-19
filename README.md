@@ -229,9 +229,13 @@ bash scripts/api_smoke.sh                    # HTTP 接口真实调用
 |---|---|
 | ![工具](docs/screenshots/tools-zh.png) | ![设置](docs/screenshots/settings-dark-zh.png) |
 
-| 设置（浅色） | Web / PWA |
+| 设置（浅色） | 关于页（深色） |
 |---|---|
-| ![设置浅色](docs/screenshots/settings-zh.png) | ![Web](docs/screenshots/web-pwa.png) |
+| ![设置浅色](docs/screenshots/settings-zh.png) | ![关于](docs/screenshots/about-dark-zh.png) |
+
+| Web / PWA |
+|---|
+| ![Web](docs/screenshots/web-pwa.png) |
 
 以上截图都来自本仓库 `flutter build linux --release` 的真实产物，在 Xvfb 下启动后直接截屏，不是设计稿。
 

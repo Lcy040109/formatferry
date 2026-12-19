@@ -108,6 +108,10 @@ jobs:
           cargo audit || echo "::warning::cargo audit 有告警，见日志"
       - name: 许可证一致性（依赖清单没过期）
         run: python3 scripts/gen_licenses.py --check
+      - name: 品牌图标一致性（尺寸/透明/安全区）
+        run: |
+          python3 -m pip install --quiet pillow numpy
+          python3 scripts/verify_icons.py
 
   # ── 4. Flutter 界面 ─────────────────────────────────────────────────────
   flutter:

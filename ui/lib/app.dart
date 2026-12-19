@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'design/logo.dart';
 import 'design/tokens.dart';
 import 'features/shell.dart';
 import 'i18n/strings.dart';
@@ -81,15 +82,7 @@ class BootstrapScreen extends StatelessWidget {
               Brightness.dark,
               FormatFerryTokens.accents.first.color,
             ),
-            home: const Scaffold(
-              body: Center(
-                child: SizedBox(
-                  width: 26,
-                  height: 26,
-                  child: CircularProgressIndicator(strokeWidth: 2.5),
-                ),
-              ),
-            ),
+            home: const Scaffold(body: FormatFerrySplash()),
           );
         }
         return FormatFerryApp(state: state);
