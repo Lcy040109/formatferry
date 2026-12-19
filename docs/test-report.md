@@ -18,8 +18,8 @@
 
 ## 结果总览
 
-- 真实文件用例：**44**
-- 通过：**44**　失败：**0**
+- 真实文件用例：**47**
+- 通过：**47**　失败：**0**
 
 所有用例的素材由 `scripts/make_fixtures.sh` 现场生成（真实编码的视频/音频、真实 LibreOffice 文档、真实 PNG/JPEG），通过 `formatferry convert` 走完整链路：输入守卫 → 引擎执行 → 产物校验 → 落盘。产物校验规则在 `crates/core/src/runner.rs::verify_outputs`：必须在输出目录内、存在、非空、不超限、不覆盖输入。
 
@@ -46,6 +46,8 @@
 | `pdf.to_text` | ✅ PASS | note-pdf-20261219-064900-text-20261219-064954.txt 348B |
 | `pdf.extract_images` | ✅ PASS | photo-album-20261219-064943-image001-20261219-064955.jpg 29571B |
 | `pdf.decrypt` | ✅ PASS | photo-album-20261219-064943-unlocked-20261219-064956.pdf 110858B |
+| `pdf.encrypt` | ✅ PASS | photo-album-20261219-134212-encrypted-20261219-134245.pdf 112033B |
+| `pdf.decrypt`（加密件回解） | ✅ PASS | photo-album-20261219-134212-encrypted-20261219-134245-unlocked-20261219-134246.pdf 111836B |
 | `media.video.convert` | ✅ PASS | clip-a-convert-20261219-064957.mkv 67842B |
 | `media.video.compress` | ✅ PASS | clip-hd-compressed-20261219-064959.mp4 581059B |
 | `media.video.trim` | ✅ PASS | clip-a-trim-20261219-065004.mp4 58926B |
@@ -60,6 +62,7 @@
 | `doc.convert` | ✅ PASS | note-converted-20261219-065026.docx 10370B |
 | `doc.text_to_pdf` | ✅ PASS | note-pdf-20261219-065035.pdf 19685B |
 | `doc.pdf_to_word` | ✅ PASS | photo-album-20261219-064943-word-20261219-065037.docx 761877B |
+| `doc.pdf_to_pptx` | ✅ PASS | photo-album-20261219-134212-slides-20261219-134248.pptx 766973B |
 | `ebook.convert` | ✅ PASS | note-converted-20261219-065038.epub 5303B |
 | `archive.compress` | ✅ PASS | note-archive-20261219-065039.zip 509B |
 | `archive.extract` | ✅ PASS | note.md 313B |

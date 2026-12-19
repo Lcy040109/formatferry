@@ -1817,9 +1817,7 @@
     },
     {
       "availability": {
-        "note_en": "lopdf only implements decryption; writing AES-256 requires a security handler that is not implemented yet.",
-        "note_zh": "lopdf 只提供解密，写入 AES-256 需要自实现安全处理器，未完成前不提供半成品。",
-        "status": "planned"
+        "status": "available"
       },
       "operation": {
         "category": "pdf",
@@ -1831,9 +1829,36 @@
         "input_max": 1,
         "input_min": 1,
         "output_ext": "pdf",
-        "param_specs": [],
-        "quality_note_en": null,
-        "quality_note_zh": null,
+        "param_specs": [
+          {
+            "default": "",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "text",
+              "max_len": 128
+            },
+            "label_en": "Open password",
+            "label_zh": "打开密码",
+            "name": "password",
+            "required": false
+          },
+          {
+            "default": "",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "text",
+              "max_len": 128
+            },
+            "label_en": "Owner password (optional)",
+            "label_zh": "权限密码（可选）",
+            "name": "owner_password",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Uses standard RC4-128 password encryption (PDF 1.4, readable by mainstream viewers); AES-256 is not available yet. Keep the password safe — it cannot be recovered if lost.",
+        "quality_note_zh": "采用标准 RC4-128 口令加密（PDF 1.4 兼容主流阅读器）；AES-256 加密暂未提供。请妥善保管密码，丢失后无法找回。",
         "title_en": "Encrypt PDF",
         "title_zh": "PDF 加密（设置密码）"
       }
@@ -2064,9 +2089,7 @@
     },
     {
       "availability": {
-        "note_en": "Requires generating an OOXML presentation with master and layout parts; still in progress.",
-        "note_zh": "需要生成含母版与版式的 OOXML 演示文稿，正在实现；在可用前不会以其它格式冒充。",
-        "status": "planned"
+        "status": "available"
       },
       "operation": {
         "category": "document",
@@ -2078,9 +2101,24 @@
         "input_max": 1,
         "input_min": 1,
         "output_ext": "pptx",
-        "param_specs": [],
-        "quality_note_en": null,
-        "quality_note_zh": null,
+        "param_specs": [
+          {
+            "default": 150,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 400,
+              "min": 72
+            },
+            "label_en": "Render DPI",
+            "label_zh": "渲染分辨率",
+            "name": "dpi",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Important: the output is a PPTX with one high-resolution image per slide. It looks identical but text is not editable or searchable. The editable vector version is deferred.",
+        "quality_note_zh": "重要限制：输出为「每页一张高清图片」的 PPTX，视觉与原件一致但文字不可编辑、不可搜索；矢量版（文字/形状可编辑）暂缓提供。",
         "title_en": "PDF to PPT (image based)",
         "title_zh": "PDF 转 PPT（图片版）"
       }
@@ -2382,9 +2420,9 @@
     }
   ],
   "counts": {
-    "available": 39,
+    "available": 41,
     "operations": 45,
-    "unavailable": 6
+    "unavailable": 4
   },
   "engines": [
     {
@@ -2451,7 +2489,7 @@
           "version": "22.02.0"
         }
       ],
-      "version": "lopdf 0.1.0"
+      "version": "lopdf 0.1.1"
     },
     {
       "available": true,

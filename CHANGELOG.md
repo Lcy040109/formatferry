@@ -2,6 +2,23 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## Unreleased（待发布，当前仅预发布候选，未打正式 tag）
+
+### 引擎新增（可落地项转为真实可用，不可落地项如实保留 Planned）
+- `pdf.encrypt`：PDF 口令加密（RC4-128，V2），支持用户密码与可选所有者密码；加密→回解→错误密码拒绝均有真实用例。AES-128/256 因底层加密过滤器未对外暴露，暂缓。
+- `doc.pdf_to_pptx`：PDF→PPTX（每页一张高清图片版，16:9），图片按比例居中；视觉保真、文字不可编辑，界面与文档明确标注。
+- 修复 `pdf.decrypt`：加密 PDF 必须在加载阶段交密码（原先无密码加载导致对象表为空，事后解密产出空壳损坏文件）；错误密码现在明确返回 InvalidInput。
+
+### 网页端独立使用（Phase 1 本地回退包）
+- 新增自包含网页回退包：内置本机 `formatferry-server` + PWA 静态产物 + 启动脚本（Linux `start.sh` / Windows `start.cmd`），默认只监听 `127.0.0.1:8787`，不连远程服务器。
+- `scripts/package-selfhost.sh <linux|windows>` 组装打包；`release.yml` 新增 `selfhost` matrix job（ubuntu-22.04 / windows-latest），并接入 `publish` 依赖。
+- 边界（如实说明）：回退包后端仍调用宿主外部 CLI（FFmpeg / LibreOffice / pandoc / poppler / ImageMagick / Tesseract / Ghostscript / 7z 等）；未安装对应工具时按能力矩阵标注「工具缺失」，不静默降级、不假装成功。
+
+### 能力矩阵与测试
+- 能力统计：可用 41 / 操作 45 / 暂缓(Planned) 4；真实文件转换回归 47 用例全部通过。
+- 暂缓项保持未实现，不做近似冒充：`doc.pdf_to_excel`、`doc.pdf_to_ppt`（矢量版）、`ocr.handwriting`、`media.video.hardware_encode`。
+- Phase 2 浏览器内 WASM 纯 Rust 子集仍为规划项，未在界面伪装可用。
+
 ## 0.1.1 — Android 安装包进入 Release（2026-12-19）
 
 修掉 0.1.0 的一个发布链路缺口：Android 一直只作为 CI artifact 产出（需要登录 GitHub 才能下载），

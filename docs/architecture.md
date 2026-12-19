@@ -92,7 +92,9 @@ CLI、HTTP、FFI 都直接输出这份矩阵；Flutter 端**不硬编码任何�
 ## 已知取舍
 
 - PDF→Word 采用“每页高清图 + OOXML 包装”：排版保真优先，文字不可编辑，界面与文档都写明；
-- PDF→PPT/Excel、PDF 加密写入、硬件编码、手写 OCR 标记为 planned，不用近似实现冒充；
+- PDF→PPT(矢量)/Excel、视频硬件编码、手写 OCR 标记为 planned，不用近似实现冒充；
+  PDF 加密写入（RC4-128 口令）已落地，AES-256 暂缓；
 - PDF 水印内置 Helvetica，仅支持 ASCII（CJK 需要嵌入字体子集，尚未做）；
-- 网页端不做 WASM 版引擎：FFmpeg/LibreOffice 编译到 WASM 体积与内存都不现实，
-  因此网页版明确走局域网/自托管服务。
+- 网页端无法把 FFmpeg/LibreOffice 这类外部 CLI 编译进 WASM（体积与内存都不现实），
+  完整转换走本机/局域网后端；仅纯 Rust 子集（压缩包、部分 PDF 结构操作）列为 Phase 2
+  WASM 候选，详见 `docs/web-standalone.md`。

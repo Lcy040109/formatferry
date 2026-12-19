@@ -298,6 +298,21 @@ impl Engine for DocumentEngine {
                 "重要限制：输出为「每页一张高清图片」的 Word，视觉与原件一致但文字不可编辑、不可搜索。免费引擎无法可靠还原字体、分栏与表格结构，宁可如实说明也不假装原生转换。",
                 "Important: the output is a Word file with one high-resolution image per page. It looks identical but text is not editable or searchable. Faithful native reflow needs commercial layout analysis, so this is labelled honestly instead of pretending.",
             ),
+            note(
+                op(
+                    "doc.pdf_to_pptx",
+                    Category::Document,
+                    "PDF 转 PPT（图片版）",
+                    "PDF to PPT (image based)",
+                    &["pdf"],
+                    1,
+                    "pptx",
+                    vec![ParamSpec::int("dpi", "渲染分辨率", "Render DPI", 150, 72, 400)],
+                    "document",
+                ),
+                "重要限制：输出为「每页一张高清图片」的 PPTX，视觉与原件一致但文字不可编辑、不可搜索；矢量版（文字/形状可编辑）暂缓提供。",
+                "Important: the output is a PPTX with one high-resolution image per slide. It looks identical but text is not editable or searchable. The editable vector version is deferred.",
+            ),
         ]
     }
 
@@ -305,7 +320,7 @@ impl Engine for DocumentEngine {
         let needs: &[&str] = match op_id {
             "doc.office_to_pdf" | "doc.text_to_pdf" => &["soffice"],
             "doc.convert" | "ebook.convert" => &["pandoc"],
-            "doc.pdf_to_word" => &["pdftoppm"],
+            "doc.pdf_to_word" | "doc.pdf_to_pptx" => &["pdftoppm"],
             _ => &[],
         };
         for tool in needs {
@@ -322,21 +337,6 @@ impl Engine for DocumentEngine {
 
     fn planned(&self) -> Vec<PlannedOp> {
         vec![
-            PlannedOp {
-                info: op(
-                    "doc.pdf_to_pptx",
-                    Category::Document,
-                    "PDF 转 PPT（图片版）",
-                    "PDF to PPT (image based)",
-                    &["pdf"],
-                    1,
-                    "pptx",
-                    vec![],
-                    "document",
-                ),
-                note_zh: "需要生成含母版与版式的 OOXML 演示文稿，正在实现；在可用前不会以其它格式冒充。".into(),
-                note_en: "Requires generating an OOXML presentation with master and layout parts; still in progress.".into(),
-            },
             PlannedOp {
                 info: op(
                     "doc.pdf_to_excel",
@@ -412,6 +412,7 @@ impl Engine for DocumentEngine {
                 Ok(vec![out])
             }
             "doc.pdf_to_word" => self.pdf_to_word(ctx, job),
+            "doc.pdf_to_pptx" => self.pdf_to_pptx(ctx, job),
             other => Err(EngineError::unsupported(format!(
                 "document engine has no op {other}"
             ))),
@@ -461,6 +462,51 @@ impl DocumentEngine {
         ctx.report(
             100,
             format!("wrote {} page image(s) into a Word file", pages.len()),
+        );
+        Ok(vec![output])
+    }
+
+    fn pdf_to_pptx(&self, ctx: &ExecContext, job: &Job) -> Result<Vec<PathBuf>, EngineError> {
+        let pdftoppm = util::require_tool("pdftoppm")?;
+        let dpi = common::clamp_i64(job, "dpi", 150, 72, 400);
+        let prefix = ctx.work_dir.join("slide");
+        let args = vec![
+            "-png".to_string(),
+            "-r".into(),
+            dpi.to_string(),
+            job.inputs[0].to_string_lossy().to_string(),
+            prefix.to_string_lossy().to_string(),
+        ];
+        ctx.report(5, "rendering PDF pages");
+        let out = util::run_command(
+            &pdftoppm,
+            &args,
+            RunOptions::new(ctx.timeout(), &ctx.cancel).workdir(&ctx.work_dir),
+        )?;
+        if !out.success() {
+            return Err(common::tool_failure(&out));
+        }
+        let mut pages: Vec<PathBuf> = std::fs::read_dir(&ctx.work_dir)?
+            .filter_map(|e| e.ok())
+            .map(|e| e.path())
+            .filter(|p| {
+                p.file_name()
+                    .map(|n| n.to_string_lossy().starts_with("slide-"))
+                    .unwrap_or(false)
+            })
+            .collect();
+        pages.sort();
+        if pages.is_empty() {
+            return Err(EngineError::new(
+                EngineErrorKind::InvalidOutput,
+                "no pages were rendered",
+            ));
+        }
+        let output = common::out_path(ctx, job, "slides", "pptx")?;
+        images_to_pptx(&pages, &output)?;
+        ctx.report(
+            100,
+            format!("wrote {} slide image(s) into a PPTX", pages.len()),
         );
         Ok(vec![output])
     }
@@ -596,6 +642,204 @@ fn write_docx_package(
     }
     zip.finish()
         .map_err(|e| EngineError::internal(e.to_string()))?;
+    Ok(())
+}
+
+/// 把每页图片写成独立幻灯片的 PPTX（16:9，图片按比例居中铺满）。
+fn images_to_pptx(images: &[PathBuf], output: &Path) -> Result<(), EngineError> {
+    const SLIDE_CX: u64 = 12_192_000;
+    const SLIDE_CY: u64 = 6_858_000;
+
+    let mut media: Vec<(String, Vec<u8>)> = Vec::new();
+    for (idx, path) in images.iter().enumerate() {
+        let data = std::fs::read(path)?;
+        media.push((format!("page{}.png", idx + 1), data));
+    }
+
+    let file = std::fs::File::create(output)?;
+    let mut zip = zip::ZipWriter::new(file);
+    let opts = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+
+    let mut content_types = String::from(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\
+         <Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\
+         <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\
+         <Default Extension=\"xml\" ContentType=\"application/xml\"/>\
+         <Default Extension=\"png\" ContentType=\"image/png\"/>\
+         <Override PartName=\"/ppt/presentation.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml\"/>\
+         <Override PartName=\"/ppt/slideMasters/slideMaster1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml\"/>\
+         <Override PartName=\"/ppt/slideLayouts/slideLayout1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml\"/>",
+    );
+    for idx in 1..=media.len() {
+        content_types.push_str(&format!(
+            "<Override PartName=\"/ppt/slides/slide{idx}.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.slide+xml\"/>"
+        ));
+    }
+    content_types.push_str("</Types>");
+    write_zip(
+        &mut zip,
+        opts,
+        "[Content_Types].xml",
+        content_types.as_bytes(),
+    )?;
+
+    write_zip(
+        &mut zip,
+        opts,
+        "_rels/.rels",
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\
+         <Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\
+         <Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"ppt/presentation.xml\"/>\
+         </Relationships>".as_bytes(),
+    )?;
+
+    let mut sld_ids = String::new();
+    let mut pres_rels = String::from(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\
+         <Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\
+         <Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster\" Target=\"slideMasters/slideMaster1.xml\"/>",
+    );
+    for idx in 1..=media.len() {
+        let rid = format!("rId{}", idx + 9);
+        sld_ids.push_str(&format!(
+            "<p:sldId id=\"{}\" r:id=\"{rid}\"/>",
+            255 + idx as u32
+        ));
+        pres_rels.push_str(&format!(
+            "<Relationship Id=\"{rid}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide\" Target=\"slides/slide{idx}.xml\"/>"
+        ));
+    }
+    pres_rels.push_str("</Relationships>");
+
+    let presentation = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\
+         <p:presentation xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\">\
+         <p:sldMasterIdLst><p:sldMasterId id=\"2147483648\" r:id=\"rId1\"/></p:sldMasterIdLst>\
+         <p:sldIdLst>{sld_ids}</p:sldIdLst>\
+         <p:sldSz cx=\"{SLIDE_CX}\" cy=\"{SLIDE_CY}\" type=\"screen16x9\"/>\
+         <p:notesSz cx=\"6858000\" cy=\"9144000\"/>\
+         </p:presentation>"
+    );
+    write_zip(
+        &mut zip,
+        opts,
+        "ppt/presentation.xml",
+        presentation.as_bytes(),
+    )?;
+    write_zip(
+        &mut zip,
+        opts,
+        "ppt/_rels/presentation.xml.rels",
+        pres_rels.as_bytes(),
+    )?;
+
+    let master = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\
+         <p:sldMaster xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\">\
+         <p:cSld><p:spTree>\
+         <p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>\
+         <p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"12192000\" cy=\"6858000\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"12192000\" cy=\"6858000\"/></a:xfrm></p:grpSpPr>\
+         </p:spTree></p:cSld>\
+         <p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/>\
+         <p:sldLayoutIdLst><p:sldLayoutId id=\"2147483649\" r:id=\"rId1\"/></p:sldLayoutIdLst>\
+         </p:sldMaster>";
+    write_zip(
+        &mut zip,
+        opts,
+        "ppt/slideMasters/slideMaster1.xml",
+        master.as_bytes(),
+    )?;
+    write_zip(
+        &mut zip,
+        opts,
+        "ppt/slideMasters/_rels/slideMaster1.xml.rels",
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\
+         <Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\
+         <Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout\" Target=\"../slideLayouts/slideLayout1.xml\"/>\
+         </Relationships>".as_bytes(),
+    )?;
+
+    let layout = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\
+         <p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" type=\"blank\" preserve=\"1\">\
+         <p:cSld name=\"Blank\"><p:spTree>\
+         <p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>\
+         <p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"12192000\" cy=\"6858000\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"12192000\" cy=\"6858000\"/></a:xfrm></p:grpSpPr>\
+         </p:spTree></p:cSld>\
+         <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>\
+         </p:sldLayout>";
+    write_zip(
+        &mut zip,
+        opts,
+        "ppt/slideLayouts/slideLayout1.xml",
+        layout.as_bytes(),
+    )?;
+
+    for (idx, (name, data)) in media.iter().enumerate() {
+        let (w, h) = png_size(data).unwrap_or((1280, 720));
+        let ratio = h as f64 / w as f64;
+        let (cx, cy) = if ratio > SLIDE_CY as f64 / SLIDE_CX as f64 {
+            let cy = SLIDE_CY;
+            let cx = (SLIDE_CY as f64 / ratio) as u64;
+            (cx, cy)
+        } else {
+            let cx = SLIDE_CX;
+            let cy = (SLIDE_CX as f64 * ratio) as u64;
+            (cx, cy)
+        };
+        let ox = (SLIDE_CX - cx) / 2;
+        let oy = (SLIDE_CY - cy) / 2;
+        let id = idx + 1;
+        let slide = format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\
+             <p:sld xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\">\
+             <p:cSld><p:spTree>\
+             <p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>\
+             <p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{SLIDE_CX}\" cy=\"{SLIDE_CY}\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"{SLIDE_CX}\" cy=\"{SLIDE_CY}\"/></a:xfrm></p:grpSpPr>\
+             <p:pic>\
+             <p:nvPicPr><p:cNvPr id=\"{id}\" name=\"{name}\"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr>\
+             <p:blipFill><a:blip r:embed=\"rId1\"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>\
+             <p:spPr><a:xfrm><a:off x=\"{ox}\" y=\"{oy}\"/><a:ext cx=\"{cx}\" cy=\"{cy}\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr>\
+             </p:pic>\
+             </p:spTree></p:cSld>\
+             <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>\
+             </p:sld>"
+        );
+        write_zip(
+            &mut zip,
+            opts,
+            &format!("ppt/slides/slide{idx}.xml", idx = idx + 1),
+            slide.as_bytes(),
+        )?;
+        let rels = format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\
+             <Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\
+             <Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"../media/{name}\"/>\
+             <Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout\" Target=\"../slideLayouts/slideLayout1.xml\"/>\
+             </Relationships>"
+        );
+        write_zip(
+            &mut zip,
+            opts,
+            &format!("ppt/slides/_rels/slide{idx}.xml.rels", idx = idx + 1),
+            rels.as_bytes(),
+        )?;
+        write_zip(&mut zip, opts, &format!("ppt/media/{name}"), data)?;
+    }
+
+    zip.finish()
+        .map_err(|e| EngineError::internal(e.to_string()))?;
+    Ok(())
+}
+
+fn write_zip<W: std::io::Write + std::io::Seek>(
+    zip: &mut zip::ZipWriter<W>,
+    opts: zip::write::SimpleFileOptions,
+    name: &str,
+    data: &[u8],
+) -> Result<(), EngineError> {
+    zip.start_file(name, opts)
+        .map_err(|e| EngineError::internal(e.to_string()))?;
+    zip.write_all(data)?;
     Ok(())
 }
 
