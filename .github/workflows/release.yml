@@ -30,22 +30,28 @@ jobs:
           bash scripts/make_fixtures.sh .fixtures
           bash scripts/real_tests.sh
 
-  artifacts:
+  # matrix 必须在 job 级 if 之外算好：GitHub 不允许在 job 级 if 里引用 matrix 上下文，
+  # 直接写 `if: matrix.os != ...` 会让整个 workflow 解析失败。这里用一个小 job 动态生成矩阵，
+  # 默认只出 Linux/Windows，加 FORMATFERRY_APPLE_CI=true 才把 macOS 一起编进来。
+  setup:
     needs: gate
+    runs-on: ubuntu-22.04
+    outputs:
+      matrix: ${{ steps.matrix.outputs.value }}
+    steps:
+      - id: matrix
+        run: |
+          if [ "${{ vars.FORMATFERRY_APPLE_CI }}" = "true" ]; then
+            echo 'value={"include":[{"os":"ubuntu-22.04","name":"linux-x86_64"},{"os":"windows-latest","name":"windows-x64"},{"os":"macos-14","name":"macos-universal"}]}' >> "$GITHUB_OUTPUT"
+          else
+            echo 'value={"include":[{"os":"ubuntu-22.04","name":"linux-x86_64"},{"os":"windows-latest","name":"windows-x64"}]}' >> "$GITHUB_OUTPUT"
+          fi
+
+  artifacts:
+    needs: [gate, setup]
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-22.04
-            name: linux-x86_64
-          - os: windows-latest
-            name: windows-x64
-          - os: macos-14
-            name: macos-universal
-    # macOS 条目在拿不到托管 macOS runner 的账号上会被平台直接 cancelled，
-    # 一旦某个 job 以 cancelled 结束，依赖它的 publish 会被连带 skip、整次 run 也会被判为
-    # cancelled，所以这里直接跳过（连 job 都不创建），配合下面 publish 的 !cancelled()。
-    if: ${{ matrix.os != 'macos-14' || vars.FORMATFERRY_APPLE_CI == 'true' }}
+      matrix: ${{ fromJson(needs.setup.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
