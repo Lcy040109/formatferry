@@ -6,7 +6,7 @@ services:
       dockerfile: docker/Dockerfile
       args:
         WITH_OFFICE: "true"
-    image: formatferry:0.1.0
+    image: formatferry:0.1.1
     container_name: formatferry
     restart: unless-stopped
     ports:

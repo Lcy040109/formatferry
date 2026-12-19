@@ -2,6 +2,22 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.1.1 — Android 安装包进入 Release（2026-12-19）
+
+修掉 0.1.0 的一个发布链路缺口：Android 一直只作为 CI artifact 产出（需要登录 GitHub 才能下载），
+GitHub Release 资产里没有 APK，手机上根本拿不到正式包。
+
+### 发布
+- `release.yml` 新增 `android` job：cargo-ndk 编译 arm64-v8a / armeabi-v7a / x86_64 三套 `libformatferry.so`，
+  `flutter build apk --release` 出通用 APK（一次装所有机型）+ `flutter build appbundle` 出 AAB。
+- Release 资产新增 `formatferry-android-universal-<tag>.apk` 与 `formatferry-android-<tag>.aab`，
+  与 Linux / Windows / Web 包、`SHA256SUMS` 放在一起，不用登录即可直接下载侧载。
+- 已知限制（如实说明）：CI 未配置自定义 keystore，APK 用 debug keystore 签名——可安装、可侧载，
+  但不能直接上架 Google Play/国内应用商店；正式签名需仓库 Secrets 配置 keystore 后接线。
+
+### 版本
+- 引擎与 UI 版本统一升到 `0.1.1`（`Cargo.toml` / `pubspec.yaml` 0.1.1+2），Docker 示例镜像标签同步。
+
 ## 0.1.0 — 品牌与首个可运行版本（2026-12-19）
 
 品牌定名 **格舟 · FormatFerry**（格式无界，转换自由 / Transform Anything, Anywhere.），

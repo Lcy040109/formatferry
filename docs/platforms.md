@@ -31,7 +31,7 @@ cp ../target/release/libformatferry.so build/linux/x64/release/bundle/lib/
 运行：`./build/linux/x64/release/bundle/formatferry`。
 应用启动时按 `$FORMATFERRY_LIB` → 可执行文件目录 → `lib/` → `../lib/` → 仓库 `target/` 的顺序查找原生库。
 
-打包：`scripts/package.sh linux` 会生成 `dist/formatferry-0.1.0-linux-x86_64.tar.gz`。
+打包：`scripts/package.sh linux` 会生成 `dist/formatferry-0.1.1-linux-x86_64.tar.gz`。
 
 ---
 
@@ -90,6 +90,18 @@ cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o ui/android/app/src/main/jniLi
 ```
 
 2. `flutter build apk --release`（`ui/android/app/src/main/jniLibs/<abi>/libformatferry.so` 会被自动打包）。
+
+3. **官方产物（推荐普通用户）**：不用自己编译。`release.yml` 的 `android` job 会在每个版本 tag 上
+   编出通用 APK 与 AAB，直接挂到 GitHub Release 资产里：
+
+   - `formatferry-android-universal-<版本>.apk`：含 arm64-v8a / armeabi-v7a / x86_64 三套原生库，
+     一个包适配所有机型，下载后允许「安装未知来源应用」即可安装。
+   - `formatferry-android-<版本>.aab`：Google Play 上架格式。
+
+   签名现状：`ui/android/app/build.gradle.kts` 的 release 构建当前用 debug keystore 签名
+   （Flutter 模板默认行为），**可安装、不可上架**。要出正式签名包，需要你自己生成 keystore，
+   在 `ui/android/` 下放 `key.properties`（不入库）并接到 `signingConfigs.release`；
+   CI 侧则要把 keystore 以 base64 存进 Secrets 再在 job 里还原。
 
 移动端引擎的现实问题：FFmpeg 可以在 Android 上跑；**LibreOffice 没有官方 Android 版**，
 因此 `doc.office_to_pdf` 在移动端会显示 `platform_unsupported`（这是如实的能力矩阵，而不是假装可用）。
