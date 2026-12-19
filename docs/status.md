@@ -56,7 +56,7 @@
 | Linux x86_64 | ✅ 本机真实构建并运行 | `ui/build/linux/x64/release/bundle`、`docs/screenshots/*` |
 | Web / PWA | ✅ 本机真实构建并连服务端运行 | `ui/build/web`，截图 `web-pwa.png`（41/45 操作、6 个引擎） |
 | Windows | ✅ CI 真实构建通过 | `ci.yml` 的 windows job 产出便携 ZIP |
-| Android | 🧩 CI 构建中（真实修复循环在用 APK/AAB 验证） | `ci.yml` 的 android job：cargo-ndk 三 ABI + split-per-abi |
+| Android | ✅ CI 产出通用 APK + AAB（debug 签名，可侧载、不可上架） | `ci.yml` 的 android job：cargo-ndk 三 ABI + split-per-abi；正式签名需仓库 Secrets 配 keystore |
 | macOS / iOS | ⛔ 未验证：本账号拿不到 GitHub 托管 macOS runner | 最小探针（只跑 `sw_vers`）也会在启动瞬间被 cancelled（runner_name 为空、0 step）；工程与构建脚本齐备，`ci.yml` 的 macos / ios job 由 `FORMATFERRY_APPLE_CI=true` 变量开关控制，需要你有 Mac 或自建 runner 才能真正跑 |
 | iOS 签名 IPA、Windows MSI | ⛔ 本环境无证书与 Inno Setup | 脚本与工作流已备好，需用户提供证书 |
 
@@ -68,13 +68,14 @@
 | PWA 同源托管（`FORMATFERRY_PWA_DIR`） | ✅ | 本机 8787 端口实际访问并截图 |
 | Dockerfile + compose（健康检查、非 root、数据卷） | 🧩 | 本机无 Docker daemon；CI 构建 + 健康检查 |
 | GHCR 多架构推送 | 🧩 | `release.yml` 已配置，需 tag 触发 |
+| 自包含网页回退包（Linux/Windows：本机后端 + PWA + 启动脚本） | 🧩 | Linux 包本机端到端验证通过；Windows 包脚本与 CI job 已就位，待 release runner 真实出包；见 `docs/web-standalone.md` |
 
 ## 阶段七：测试、安全、发布
 
 | 项 | 状态 | 证据 |
 |---|---|---|
-| 44 个真实文件转换用例 | ✅ | `docs/test-report.md`（全部 PASS） |
-| 17 个 Rust 单测 + 6 个 Dart 测试 + FFI/HTTP 冒烟 | ✅ | `cargo test`、`flutter test`、`scripts/*_smoke.*` |
+| 47 个真实文件转换用例 | ✅ | `docs/test-report.md`（全部 PASS，CI `core / real file conversion` 同样 pass=47 fail=0） |
+| 18 个 Rust 单测 + 6 个 Dart 测试 + FFI/HTTP 冒烟 | ✅ | `cargo test`、`flutter test`、`scripts/*_smoke.*` |
 | 依赖漏洞与许可证审计 | 🧩 | CI `audit` job（cargo-audit + cargo-deny + 清单一致性） |
 | 多平台安装包自动构建与 SHA256 | 🧩 | `ci.yml` 的 `checksums` job |
 | GitHub Release / Pages / GHCR 发布 | 🧩 | `release.yml`、`pages.yml`，需推送 tag 才产出 |

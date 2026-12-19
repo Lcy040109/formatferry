@@ -100,7 +100,7 @@
 
 | 测试 | 规模 | 结果 |
 |---|---|---|
-| `cargo test --workspace` | core 17 个单测（含版本号解析） | 全部通过 |
+| `cargo test --workspace` | 18 个 Rust 单测（core/engines/ffi，含版本号解析） | 全部通过 |
 | `scripts/ffi_smoke.py` | C ABI 真实转换 + 进度 + 失败路径 | 通过（release 与 debug 两种 .so 各跑一次） |
 | `ui/test/local_engine_test.dart` | Dart→FFI→Rust 真实转换、魔数校验、100% 进度、失败路径 | 3 通过 |
 | `ui/test/widget_test.dart` | 真实能力渲染、中英切换、启动页回归 | 3 通过 |

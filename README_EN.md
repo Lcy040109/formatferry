@@ -37,7 +37,7 @@ Chinese documentation: [`README.md`](README.md) · Capability matrix: [`docs/cap
 |---|---|---|
 | **Local offline** (default) | Rust engine on your device, called from Flutter over a C ABI | Nowhere — no network at all |
 | **LAN** | A desktop/NAS running `formatferry-server` | Only to the server address you enter |
-| **Self-hosted** | Your own Docker deployment | Only to your own server |
+| **Self-hosted** | Your own Docker deployment, or the local self-hosted web fallback package (built-in server + PWA) | Only to your own server address |
 
 Nothing is ever uploaded to a third party without your explicit action.
 
@@ -63,8 +63,8 @@ docker compose -f docker/compose.yaml up -d --build
 
 The capability matrix is generated from what is actually installed and actually tested:
 
-- **44 real-file conversion cases pass** on Linux x86_64 (`docs/test-report.md`)
-- 17 Rust unit tests, C-ABI smoke tests, Flutter widget tests, 7 HTTP API smoke checks
+- **47 real-file conversion cases pass** on Linux x86_64 (`docs/test-report.md`)
+- 18 Rust unit tests, C-ABI smoke tests, Flutter widget tests, 7 HTTP API smoke checks
 - Unavailable operations are **listed with a reason** in `formatferry ops` and greyed out in the UI —
   they are never faked, and progress is always reported by the engine, never simulated
 - PDF→Word currently produces a **page-image DOCX** (layout preserved, text not editable); the limit is

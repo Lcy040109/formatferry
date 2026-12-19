@@ -57,7 +57,7 @@
 | 六 | 局域网服务 / Docker 自托管 | ✅ 服务端与镜像定义完成并实测接口 |
 | 七 | 真实文件测试、性能、安全审计、打包 | ✅ Linux/Web 已出包（`dist/`）；移动与 Apple/Windows 出包需对应 SDK |
 
-**真实测试结果：47 个真实文件转换用例全部通过**（`docs/test-report.md`），另有 17 个 Rust 单元测试、
+**真实测试结果：47 个真实文件转换用例全部通过**（`docs/test-report.md`），另有 18 个 Rust 单元测试、
 Dart→C ABI 集成测试、Flutter 界面与启动回归测试、HTTP 接口 7 项冒烟、Linux 桌面实机启动验证。
 
 ![首页](docs/screenshots/home-zh.png)
