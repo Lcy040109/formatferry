@@ -1,0 +1,53 @@
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: 构建 Web/PWA
+        run: |
+          cd ui && flutter pub get
+          # 子路径部署：GitHub Pages 项目页在 /formatferry/ 下
+          flutter build web --release --pwa-strategy=offline-first \
+            --base-href "/${{ github.event.repository.name }}/"
+      - name: 说明页（网页版无本地引擎）
+        run: |
+          cat > ui/build/web/README-DEPLOY.txt <<'TXT'
+          这是格舟 FormatFerry 的网页版静态站点。
+          浏览器内无法运行 FFmpeg/LibreOffice 等本地引擎，因此：
+            · 连接局域网/自托管的 FormatFerry Server 后可转换任意格式；
+            · 未连接时仅能浏览界面与能力矩阵，界面会明确提示，不做假装转换。
+          TXT
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ui/build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-22.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

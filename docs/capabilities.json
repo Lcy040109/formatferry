@@ -1,0 +1,2525 @@
+{
+  "app": "FormatFerry",
+  "arch": "x86_64",
+  "capabilities": [
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "video",
+        "engine": "ffmpeg",
+        "id": "media.video.convert",
+        "input_exts": [
+          "mp4",
+          "mkv",
+          "avi",
+          "mov",
+          "wmv",
+          "flv",
+          "webm",
+          "ts",
+          "m4v"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "mp4",
+        "param_specs": [
+          {
+            "default": "mp4",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "mp4",
+                "mkv",
+                "webm",
+                "mov"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Container",
+            "label_zh": "输出容器",
+            "name": "format",
+            "required": false
+          },
+          {
+            "default": "auto",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "auto",
+                "h264",
+                "h265",
+                "vp9",
+                "av1"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Video codec",
+            "label_zh": "视频编码",
+            "name": "codec",
+            "required": false
+          },
+          {
+            "default": 23,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 51,
+              "min": 0
+            },
+            "label_en": "Quality (lower CRF = better)",
+            "label_zh": "质量（CRF 越小越清晰）",
+            "name": "crf",
+            "required": false
+          },
+          {
+            "default": "medium",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "ultrafast",
+                "fast",
+                "medium",
+                "slow"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Preset",
+            "label_zh": "编码速度",
+            "name": "preset",
+            "required": false
+          },
+          {
+            "default": 0,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 7680,
+              "min": 0
+            },
+            "label_en": "Width (0 = keep)",
+            "label_zh": "宽度（0=保持）",
+            "name": "width",
+            "required": false
+          },
+          {
+            "default": 0,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 240,
+              "min": 0
+            },
+            "label_en": "Frame rate (0 = keep)",
+            "label_zh": "帧率（0=保持）",
+            "name": "fps",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Re-encoding recompresses the picture; required for exact cuts, scaling or frame-rate changes.",
+        "quality_note_zh": "重编码会重新压缩画面；需要逐帧精确剪切或改分辨率时必须重编码。",
+        "title_en": "Convert video",
+        "title_zh": "视频转换 / 重编码"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "video",
+        "engine": "ffmpeg",
+        "id": "media.video.compress",
+        "input_exts": [
+          "mp4",
+          "mkv",
+          "avi",
+          "mov",
+          "wmv",
+          "flv",
+          "webm",
+          "ts",
+          "m4v"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "mp4",
+        "param_specs": [
+          {
+            "default": "balanced",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "light",
+                "balanced",
+                "strong"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Strength",
+            "label_zh": "压缩强度",
+            "name": "level",
+            "required": false
+          },
+          {
+            "default": 0,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 4320,
+              "min": 0
+            },
+            "label_en": "Max height (0 = keep)",
+            "label_zh": "最大高度（0=保持）",
+            "name": "max_height",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Compression lowers the bitrate, so quality drops. Stronger settings mean smaller files.",
+        "quality_note_zh": "压缩通过降低码率实现，画质会有损失；强度越高文件越小。",
+        "title_en": "Compress video",
+        "title_zh": "视频压缩"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "video",
+        "engine": "ffmpeg",
+        "id": "media.video.trim",
+        "input_exts": [
+          "mp4",
+          "mkv",
+          "avi",
+          "mov",
+          "wmv",
+          "flv",
+          "webm",
+          "ts",
+          "m4v"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "mp4",
+        "param_specs": [
+          {
+            "default": 0,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 86400,
+              "min": 0
+            },
+            "label_en": "Start (seconds)",
+            "label_zh": "开始时间（秒）",
+            "name": "start_secs",
+            "required": false
+          },
+          {
+            "default": 0,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 86400,
+              "min": 0
+            },
+            "label_en": "End (seconds, 0 = to end)",
+            "label_zh": "结束时间（秒，0=结尾）",
+            "name": "end_secs",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Time-based trim with re-encoding for frame accuracy; output is MP4 (H.264/AAC).",
+        "quality_note_zh": "按时间点裁剪，采用重编码保证切点准确，输出为 MP4（H.264/AAC）。",
+        "title_en": "Trim video",
+        "title_zh": "视频裁剪（时间段）"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "video",
+        "engine": "ffmpeg",
+        "id": "media.video.merge",
+        "input_exts": [
+          "mp4",
+          "mkv",
+          "avi",
+          "mov",
+          "wmv",
+          "flv",
+          "webm",
+          "ts",
+          "m4v"
+        ],
+        "input_max": 20,
+        "input_min": 2,
+        "output_ext": "mp4",
+        "param_specs": [
+          {
+            "default": "mp4",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "mp4",
+                "mkv"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Container",
+            "label_zh": "输出容器",
+            "name": "format",
+            "required": false
+          }
+        ],
+        "quality_note_en": "All clips are normalized to the first clip's resolution and frame rate (letterboxed), with AAC 48kHz stereo audio.",
+        "quality_note_zh": "合并会统一到第一个视频的分辨率与帧率，其余视频按比例缩放并加黑边；音轨统一为 AAC 48kHz 立体声。",
+        "title_en": "Merge videos",
+        "title_zh": "视频合并"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "video",
+        "engine": "ffmpeg",
+        "id": "media.video.to_gif",
+        "input_exts": [
+          "mp4",
+          "mkv",
+          "avi",
+          "mov",
+          "wmv",
+          "flv",
+          "webm",
+          "ts",
+          "m4v"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "gif",
+        "param_specs": [
+          {
+            "default": 12,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 30,
+              "min": 1
+            },
+            "label_en": "Frame rate",
+            "label_zh": "帧率",
+            "name": "fps",
+            "required": false
+          },
+          {
+            "default": 480,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 1920,
+              "min": 64
+            },
+            "label_en": "Width (px)",
+            "label_zh": "宽度（px）",
+            "name": "width",
+            "required": false
+          },
+          {
+            "default": 0,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 86400,
+              "min": 0
+            },
+            "label_en": "Start (s)",
+            "label_zh": "开始（秒）",
+            "name": "start_secs",
+            "required": false
+          },
+          {
+            "default": 0,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 600,
+              "min": 0
+            },
+            "label_en": "Duration (s, 0 = all)",
+            "label_zh": "时长（秒，0=全部）",
+            "name": "duration_secs",
+            "required": false
+          }
+        ],
+        "quality_note_en": "GIF is limited to 256 colors and has no audio; files are often larger than the source video.",
+        "quality_note_zh": "GIF 只有 256 色且无音轨，文件通常比视频更大，适合短片段。",
+        "title_en": "Video to GIF",
+        "title_zh": "视频转 GIF"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "audio",
+        "engine": "ffmpeg",
+        "id": "media.audio.extract",
+        "input_exts": [
+          "mp4",
+          "mkv",
+          "avi",
+          "mov",
+          "wmv",
+          "flv",
+          "webm",
+          "ts",
+          "m4v",
+          "mp3",
+          "wav",
+          "flac",
+          "aac",
+          "m4a",
+          "ogg",
+          "opus",
+          "wma",
+          "aiff"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "mp3",
+        "param_specs": [
+          {
+            "default": "mp3",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "mp3",
+                "aac",
+                "m4a",
+                "wav",
+                "flac",
+                "ogg",
+                "opus"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Format",
+            "label_zh": "输出格式",
+            "name": "format",
+            "required": false
+          },
+          {
+            "default": 192,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 512,
+              "min": 32
+            },
+            "label_en": "Bitrate (kbps)",
+            "label_zh": "码率（kbps）",
+            "name": "bitrate_kbps",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Extracts the audio track and re-encodes to the chosen format; videos without audio fail with a clear error.",
+        "quality_note_zh": "从视频中抽取音轨，按所选格式重新编码；无音轨的视频会明确报错。",
+        "title_en": "Extract audio",
+        "title_zh": "提取音频"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "audio",
+        "engine": "ffmpeg",
+        "id": "media.audio.convert",
+        "input_exts": [
+          "mp3",
+          "wav",
+          "flac",
+          "aac",
+          "m4a",
+          "ogg",
+          "opus",
+          "wma",
+          "aiff"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "mp3",
+        "param_specs": [
+          {
+            "default": "mp3",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "mp3",
+                "wav",
+                "flac",
+                "aac",
+                "m4a",
+                "ogg",
+                "opus"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Format",
+            "label_zh": "输出格式",
+            "name": "format",
+            "required": false
+          },
+          {
+            "default": 192,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 512,
+              "min": 32
+            },
+            "label_en": "Bitrate (kbps, ignored for lossless)",
+            "label_zh": "码率（kbps，无损格式忽略）",
+            "name": "bitrate_kbps",
+            "required": false
+          },
+          {
+            "default": "0",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "0",
+                "22050",
+                "44100",
+                "48000"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Sample rate",
+            "label_zh": "采样率",
+            "name": "sample_rate",
+            "required": false
+          },
+          {
+            "default": "0",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "0",
+                "1",
+                "2"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Channels",
+            "label_zh": "声道",
+            "name": "channels",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Converting between lossy formats loses quality again; FLAC/WAV are lossless.",
+        "quality_note_zh": "有损格式之间转换会二次损失音质；FLAC/WAV 为无损。",
+        "title_en": "Convert audio",
+        "title_zh": "音频格式转换"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "audio",
+        "engine": "ffmpeg",
+        "id": "media.audio.trim",
+        "input_exts": [
+          "mp3",
+          "wav",
+          "flac",
+          "aac",
+          "m4a",
+          "ogg",
+          "opus",
+          "wma",
+          "aiff"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "mp3",
+        "param_specs": [
+          {
+            "default": 0,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 86400,
+              "min": 0
+            },
+            "label_en": "Start (s)",
+            "label_zh": "开始（秒）",
+            "name": "start_secs",
+            "required": false
+          },
+          {
+            "default": 0,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 86400,
+              "min": 0
+            },
+            "label_en": "End (s, 0 = to end)",
+            "label_zh": "结束（秒，0=结尾）",
+            "name": "end_secs",
+            "required": false
+          },
+          {
+            "default": "mp3",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "mp3",
+                "wav",
+                "flac",
+                "m4a",
+                "ogg"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Format",
+            "label_zh": "输出格式",
+            "name": "format",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Trims an audio range.",
+        "quality_note_zh": "按时间裁剪音频片段。",
+        "title_en": "Trim audio",
+        "title_zh": "音频裁剪"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "audio",
+        "engine": "ffmpeg",
+        "id": "media.audio.merge",
+        "input_exts": [
+          "mp3",
+          "wav",
+          "flac",
+          "aac",
+          "m4a",
+          "ogg",
+          "opus",
+          "wma",
+          "aiff"
+        ],
+        "input_max": 30,
+        "input_min": 2,
+        "output_ext": "mp3",
+        "param_specs": [
+          {
+            "default": "mp3",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "mp3",
+                "wav",
+                "flac",
+                "m4a"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Format",
+            "label_zh": "输出格式",
+            "name": "format",
+            "required": false
+          },
+          {
+            "default": 192,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 512,
+              "min": 32
+            },
+            "label_en": "Bitrate (kbps)",
+            "label_zh": "码率（kbps）",
+            "name": "bitrate_kbps",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Concatenates files in order (no mixing); differing sample rates are resampled.",
+        "quality_note_zh": "按文件顺序首尾相接，不混音；各文件采样率不同会自动重采样。",
+        "title_en": "Merge audio",
+        "title_zh": "音频合并（顺序拼接）"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "audio",
+        "engine": "ffmpeg",
+        "id": "media.audio.normalize",
+        "input_exts": [
+          "mp3",
+          "wav",
+          "flac",
+          "aac",
+          "m4a",
+          "ogg",
+          "opus",
+          "wma",
+          "aiff"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "mp3",
+        "param_specs": [
+          {
+            "default": "-16",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "-14",
+                "-16",
+                "-23"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Loudness target (LUFS)",
+            "label_zh": "响度目标（LUFS）",
+            "name": "target",
+            "required": false
+          },
+          {
+            "default": "mp3",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "mp3",
+                "wav",
+                "flac",
+                "m4a"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Format",
+            "label_zh": "输出格式",
+            "name": "format",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Single-pass EBU R128 loudness normalization, suitable for podcasts and short video.",
+        "quality_note_zh": "使用 EBU R128 单遍响度归一化，适合播客/短视频；不改变动态处理器设置。",
+        "title_en": "Normalize volume",
+        "title_zh": "音量归一化"
+      }
+    },
+    {
+      "availability": {
+        "note_en": "Hardware encoders need per-platform integration and device validation; not implemented yet.",
+        "note_zh": "VAAPI / VideoToolbox / MediaCodec 需要按平台分别接入与真机验证，尚未实现（不会静默降级为软件编码）。",
+        "status": "planned"
+      },
+      "operation": {
+        "category": "video",
+        "engine": "ffmpeg",
+        "id": "media.video.hardware_encode",
+        "input_exts": [
+          "mp4",
+          "mkv",
+          "avi",
+          "mov",
+          "wmv",
+          "flv",
+          "webm",
+          "ts",
+          "m4v"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "mp4",
+        "param_specs": [],
+        "quality_note_en": null,
+        "quality_note_zh": null,
+        "title_en": "Hardware encoding",
+        "title_zh": "硬件编码加速"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "image",
+        "engine": "imagemagick",
+        "id": "image.convert",
+        "input_exts": [
+          "jpg",
+          "jpeg",
+          "png",
+          "webp",
+          "gif",
+          "bmp",
+          "tif",
+          "tiff",
+          "ico",
+          "heic",
+          "heif",
+          "avif",
+          "svg"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "jpg",
+        "param_specs": [
+          {
+            "default": "jpg",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "jpg",
+                "png",
+                "webp",
+                "gif",
+                "bmp",
+                "tiff",
+                "avif"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Format",
+            "label_zh": "输出格式",
+            "name": "format",
+            "required": false
+          },
+          {
+            "default": 88,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 100,
+              "min": 1
+            },
+            "label_en": "Quality (1-100)",
+            "label_zh": "质量（1-100）",
+            "name": "quality",
+            "required": false
+          },
+          {
+            "default": 0,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 20000,
+              "min": 0
+            },
+            "label_en": "Width (0 = keep)",
+            "label_zh": "宽度（0=保持）",
+            "name": "width",
+            "required": false
+          },
+          {
+            "default": 0,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 20000,
+              "min": 0
+            },
+            "label_en": "Height (0 = keep)",
+            "label_zh": "高度（0=保持）",
+            "name": "height",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Repeated conversions to lossy formats (JPG/WebP/AVIF) accumulate quality loss; PNG is lossless but larger.",
+        "quality_note_zh": "有损格式（JPG/WebP/AVIF）重复转换会累积画质损失；PNG 无损但体积更大。",
+        "title_en": "Convert image",
+        "title_zh": "图片格式转换"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "image",
+        "engine": "imagemagick",
+        "id": "image.compress",
+        "input_exts": [
+          "jpg",
+          "jpeg",
+          "png",
+          "webp",
+          "gif",
+          "bmp",
+          "tif",
+          "tiff",
+          "ico",
+          "heic",
+          "heif",
+          "avif",
+          "svg"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "jpg",
+        "param_specs": [
+          {
+            "default": 72,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 100,
+              "min": 1
+            },
+            "label_en": "Quality (1-100)",
+            "label_zh": "质量（1-100）",
+            "name": "quality",
+            "required": false
+          },
+          {
+            "default": 0,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 20000,
+              "min": 0
+            },
+            "label_en": "Max side (0 = keep)",
+            "label_zh": "最长边上限（0=保持）",
+            "name": "max_dim",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Compresses by lowering quality and optionally limiting size; transparent images become JPEG on white.",
+        "quality_note_zh": "通过降质量与限制尺寸压缩；透明图片会被压成 JPEG 并填充白底。",
+        "title_en": "Compress image",
+        "title_zh": "图片压缩"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "image",
+        "engine": "imagemagick",
+        "id": "image.resize",
+        "input_exts": [
+          "jpg",
+          "jpeg",
+          "png",
+          "webp",
+          "gif",
+          "bmp",
+          "tif",
+          "tiff",
+          "ico",
+          "heic",
+          "heif",
+          "avif",
+          "svg"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "png",
+        "param_specs": [
+          {
+            "default": 0,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 20000,
+              "min": 0
+            },
+            "label_en": "Width (0 = auto)",
+            "label_zh": "宽度（0=按比例）",
+            "name": "width",
+            "required": false
+          },
+          {
+            "default": 0,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 20000,
+              "min": 0
+            },
+            "label_en": "Height (0 = auto)",
+            "label_zh": "高度（0=按比例）",
+            "name": "height",
+            "required": false
+          },
+          {
+            "default": "fit",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "fit",
+                "exact",
+                "percent"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Mode",
+            "label_zh": "适配方式",
+            "name": "mode",
+            "required": false
+          },
+          {
+            "default": 50,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 1000,
+              "min": 1
+            },
+            "label_en": "Percent",
+            "label_zh": "百分比（mode=percent）",
+            "name": "percent",
+            "required": false
+          }
+        ],
+        "quality_note_en": "fit keeps aspect ratio (never upscales), exact allows distortion, percent scales by ratio.",
+        "quality_note_zh": "fit 保持比例（只缩不放），exact 允许变形，percent 按比例缩放。",
+        "title_en": "Resize image",
+        "title_zh": "图片缩放"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "image",
+        "engine": "imagemagick",
+        "id": "image.crop",
+        "input_exts": [
+          "jpg",
+          "jpeg",
+          "png",
+          "webp",
+          "gif",
+          "bmp",
+          "tif",
+          "tiff",
+          "ico",
+          "heic",
+          "heif",
+          "avif",
+          "svg"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "png",
+        "param_specs": [
+          {
+            "default": 0,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 20000,
+              "min": 0
+            },
+            "label_en": "X",
+            "label_zh": "左上角 X",
+            "name": "x",
+            "required": false
+          },
+          {
+            "default": 0,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 20000,
+              "min": 0
+            },
+            "label_en": "Y",
+            "label_zh": "左上角 Y",
+            "name": "y",
+            "required": false
+          },
+          {
+            "default": 100,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 20000,
+              "min": 1
+            },
+            "label_en": "Width",
+            "label_zh": "宽度",
+            "name": "width",
+            "required": false
+          },
+          {
+            "default": 100,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 20000,
+              "min": 1
+            },
+            "label_en": "Height",
+            "label_zh": "高度",
+            "name": "height",
+            "required": false
+          }
+        ],
+        "quality_note_en": "If the crop box exceeds the image, ImageMagick clamps to the actual bounds.",
+        "quality_note_zh": "裁剪区域超出图片时，ImageMagick 会按实际边界截断，结果以输出图片为准。",
+        "title_en": "Crop image",
+        "title_zh": "图片裁剪"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "image",
+        "engine": "imagemagick",
+        "id": "image.rotate",
+        "input_exts": [
+          "jpg",
+          "jpeg",
+          "png",
+          "webp",
+          "gif",
+          "bmp",
+          "tif",
+          "tiff",
+          "ico",
+          "heic",
+          "heif",
+          "avif",
+          "svg"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "png",
+        "param_specs": [
+          {
+            "default": "90",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "90",
+                "180",
+                "270",
+                "flip",
+                "flop"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Angle",
+            "label_zh": "角度",
+            "name": "angle",
+            "required": false
+          }
+        ],
+        "quality_note_en": "flip mirrors vertically, flop mirrors horizontally.",
+        "quality_note_zh": "flip 为上下翻转，flop 为左右镜像。",
+        "title_en": "Rotate image",
+        "title_zh": "图片旋转 / 翻转"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "image",
+        "engine": "imagemagick",
+        "id": "image.batch_convert",
+        "input_exts": [
+          "jpg",
+          "jpeg",
+          "png",
+          "webp",
+          "gif",
+          "bmp",
+          "tif",
+          "tiff",
+          "ico",
+          "heic",
+          "heif",
+          "avif",
+          "svg"
+        ],
+        "input_max": 100,
+        "input_min": 1,
+        "output_ext": "jpg",
+        "param_specs": [
+          {
+            "default": "webp",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "jpg",
+                "png",
+                "webp",
+                "avif"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Format",
+            "label_zh": "输出格式",
+            "name": "format",
+            "required": false
+          },
+          {
+            "default": 85,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 100,
+              "min": 1
+            },
+            "label_en": "Quality",
+            "label_zh": "质量",
+            "name": "quality",
+            "required": false
+          },
+          {
+            "default": 0,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 20000,
+              "min": 0
+            },
+            "label_en": "Max side (0 = keep)",
+            "label_zh": "最长边上限（0=保持）",
+            "name": "max_dim",
+            "required": false
+          }
+        ],
+        "quality_note_en": "One output per input; a single failure does not abort the batch, and failed items are reported.",
+        "quality_note_zh": "每个输入生成一个同名输出，单个文件失败不会中断其他文件，最终报告失败项。",
+        "title_en": "Batch convert",
+        "title_zh": "批量图片转换"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "image",
+        "engine": "imagemagick",
+        "id": "image.to_pdf",
+        "input_exts": [
+          "jpg",
+          "jpeg",
+          "png",
+          "webp",
+          "gif",
+          "bmp",
+          "tif",
+          "tiff",
+          "ico",
+          "heic",
+          "heif",
+          "avif",
+          "svg"
+        ],
+        "input_max": 100,
+        "input_min": 1,
+        "output_ext": "pdf",
+        "param_specs": [
+          {
+            "default": "a4",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "a4",
+                "fit"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Page size",
+            "label_zh": "页面",
+            "name": "page_size",
+            "required": false
+          },
+          {
+            "default": 88,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 100,
+              "min": 40
+            },
+            "label_en": "JPEG quality",
+            "label_zh": "JPEG 质量",
+            "name": "quality",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Images are centered on A4 pages; there is no text layer because the source is a bitmap.",
+        "quality_note_zh": "图片按比例居中放入 A4 页面；文字不可选中（图片本身就是位图）。",
+        "title_en": "Images to PDF",
+        "title_zh": "图片转 PDF"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "image",
+        "engine": "imagemagick",
+        "id": "image.strip_exif",
+        "input_exts": [
+          "jpg",
+          "jpeg",
+          "png",
+          "webp",
+          "gif",
+          "bmp",
+          "tif",
+          "tiff",
+          "ico",
+          "heic",
+          "heif",
+          "avif",
+          "svg"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "jpg",
+        "param_specs": [],
+        "quality_note_en": "Removes EXIF, GPS and ICC metadata for privacy; orientation data is removed too.",
+        "quality_note_zh": "移除 EXIF、GPS 与 ICC 等元数据，用于隐私清理；会同时移除拍摄方向信息。",
+        "title_en": "Strip metadata",
+        "title_zh": "清除 EXIF / 元数据"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "pdf",
+        "engine": "pdf",
+        "id": "pdf.merge",
+        "input_exts": [
+          "pdf"
+        ],
+        "input_max": 50,
+        "input_min": 2,
+        "output_ext": "pdf",
+        "param_specs": [],
+        "quality_note_en": "Pages are concatenated in the selected order; original page content is preserved.",
+        "quality_note_zh": "按选择顺序拼接，保留原始页面内容与书签树以外的大部分对象。",
+        "title_en": "Merge PDFs",
+        "title_zh": "PDF 合并"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "pdf",
+        "engine": "pdf",
+        "id": "pdf.split",
+        "input_exts": [
+          "pdf"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "pdf",
+        "param_specs": [
+          {
+            "default": "each",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "each",
+                "every_n",
+                "ranges"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Mode",
+            "label_zh": "拆分方式",
+            "name": "mode",
+            "required": false
+          },
+          {
+            "default": 5,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 500,
+              "min": 1
+            },
+            "label_en": "Pages per file",
+            "label_zh": "每 N 页一份",
+            "name": "every_n",
+            "required": false
+          },
+          {
+            "default": "",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "text",
+              "max_len": 200
+            },
+            "label_en": "Ranges (e.g. 1-3,4-6)",
+            "label_zh": "页码范围（如 1-3,4-6）",
+            "name": "ranges",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Each output is a standalone valid PDF; you may get multiple files.",
+        "quality_note_zh": "每个输出都是独立的有效 PDF；页数较少时会产生多个文件。",
+        "title_en": "Split PDF",
+        "title_zh": "PDF 拆分"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "pdf",
+        "engine": "pdf",
+        "id": "pdf.extract_pages",
+        "input_exts": [
+          "pdf"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "pdf",
+        "param_specs": [
+          {
+            "default": "1",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "text",
+              "max_len": 200
+            },
+            "label_en": "Pages (e.g. 1-3,5)",
+            "label_zh": "页码（如 1-3,5）",
+            "name": "pages",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Extracts pages in the given order; the same page can be selected twice.",
+        "quality_note_zh": "按指定顺序抽取页面，可重复选取同一页。",
+        "title_en": "Extract pages",
+        "title_zh": "PDF 页面提取"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "pdf",
+        "engine": "pdf",
+        "id": "pdf.reorder",
+        "input_exts": [
+          "pdf"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "pdf",
+        "param_specs": [
+          {
+            "default": "",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "text",
+              "max_len": 400
+            },
+            "label_en": "New order (e.g. 3,1,2)",
+            "label_zh": "新顺序（如 3,1,2）",
+            "name": "order",
+            "required": false
+          }
+        ],
+        "quality_note_en": "All pages must be listed, otherwise the job fails explicitly to avoid silent data loss.",
+        "quality_note_zh": "必须列出全部页面，否则会明确报错，避免静默丢页。",
+        "title_en": "Reorder pages",
+        "title_zh": "PDF 页面排序"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "pdf",
+        "engine": "pdf",
+        "id": "pdf.rotate",
+        "input_exts": [
+          "pdf"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "pdf",
+        "param_specs": [
+          {
+            "default": "90",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "90",
+                "180",
+                "270"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Angle",
+            "label_zh": "角度",
+            "name": "angle",
+            "required": false
+          },
+          {
+            "default": "",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "text",
+              "max_len": 200
+            },
+            "label_en": "Pages (empty = all)",
+            "label_zh": "作用页（空=全部）",
+            "name": "pages",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Rotation is written to the page /Rotate entry; content is untouched and text stays selectable.",
+        "quality_note_zh": "旋转写入页面 /Rotate 属性，不重绘内容，文字仍可选中。",
+        "title_en": "Rotate pages",
+        "title_zh": "PDF 旋转"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "pdf",
+        "engine": "pdf",
+        "id": "pdf.watermark",
+        "input_exts": [
+          "pdf"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "pdf",
+        "param_specs": [
+          {
+            "default": "CONFIDENTIAL",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "text",
+              "max_len": 80
+            },
+            "label_en": "Watermark text (Latin only)",
+            "label_zh": "水印文字（仅拉丁字符）",
+            "name": "text",
+            "required": false
+          },
+          {
+            "default": 48,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 200,
+              "min": 8
+            },
+            "label_en": "Font size",
+            "label_zh": "字号",
+            "name": "size",
+            "required": false
+          },
+          {
+            "default": 12,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 100,
+              "min": 1
+            },
+            "label_en": "Opacity (%)",
+            "label_zh": "不透明度（%）",
+            "name": "opacity",
+            "required": false
+          },
+          {
+            "default": 45,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 180,
+              "min": 0
+            },
+            "label_en": "Angle",
+            "label_zh": "旋转角度",
+            "name": "angle",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Uses the built-in Helvetica font (Latin characters only); CJK watermarking requires font embedding and is not implemented.",
+        "quality_note_zh": "使用内置 Helvetica 字体，只支持拉丁字符与数字；中文水印需要嵌入字体，暂未实现。",
+        "title_en": "Text watermark",
+        "title_zh": "PDF 文字水印"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "pdf",
+        "engine": "pdf",
+        "id": "pdf.compress",
+        "input_exts": [
+          "pdf"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "pdf",
+        "param_specs": [
+          {
+            "default": "ebook",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "screen",
+                "ebook",
+                "printer"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Preset",
+            "label_zh": "压缩档位",
+            "name": "level",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Ghostscript rewrites and recompresses image streams; text stays vector. Scanned files may see little gain.",
+        "quality_note_zh": "由 Ghostscript 重写并重新压缩图像流：文字仍为矢量可选中；已压缩的扫描件收益有限。",
+        "title_en": "Compress PDF",
+        "title_zh": "PDF 压缩"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "pdf",
+        "engine": "pdf",
+        "id": "pdf.to_images",
+        "input_exts": [
+          "pdf"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "png",
+        "param_specs": [
+          {
+            "default": 150,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 600,
+              "min": 36
+            },
+            "label_en": "DPI",
+            "label_zh": "分辨率（DPI）",
+            "name": "dpi",
+            "required": false
+          },
+          {
+            "default": "png",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "png",
+                "jpg"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Image format",
+            "label_zh": "图片格式",
+            "name": "format",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Rasterizes each page; text is no longer selectable. Higher DPI means sharper but larger files.",
+        "quality_note_zh": "逐页位图化，文字不可选中；DPI 越高越清晰、文件越大。",
+        "title_en": "PDF to images",
+        "title_zh": "PDF 转图片"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "pdf",
+        "engine": "pdf",
+        "id": "pdf.to_text",
+        "input_exts": [
+          "pdf"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "txt",
+        "param_specs": [],
+        "quality_note_en": "Only extracts real text layers. Scanned documents without a text layer will produce nearly empty output — use OCR instead.",
+        "quality_note_zh": "仅提取真实文字层；扫描件没有文字层时会得到近乎空白的文本，请改用 OCR。",
+        "title_en": "PDF to text",
+        "title_zh": "PDF 提取文本"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "pdf",
+        "engine": "pdf",
+        "id": "pdf.extract_images",
+        "input_exts": [
+          "pdf"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "png",
+        "param_specs": [],
+        "quality_note_en": "Exports only bitmaps actually embedded in the PDF; vector graphics are not exported.",
+        "quality_note_zh": "只导出 PDF 中真实嵌入的位图；矢量图形不会被导出。",
+        "title_en": "Extract embedded images",
+        "title_zh": "PDF 提取内嵌图片"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "pdf",
+        "engine": "pdf",
+        "id": "pdf.decrypt",
+        "input_exts": [
+          "pdf"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "pdf",
+        "param_specs": [
+          {
+            "default": "",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "text",
+              "max_len": 128
+            },
+            "label_en": "Open password",
+            "label_zh": "打开密码",
+            "name": "password",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Only for documents you are authorised to open: requires the correct password and writes an unlocked copy.",
+        "quality_note_zh": "仅用于你拥有权限的文档：需要提供正确密码，解密后输出无密码副本。",
+        "title_en": "Remove known password",
+        "title_zh": "PDF 授权解密"
+      }
+    },
+    {
+      "availability": {
+        "note_en": "lopdf only implements decryption; writing AES-256 requires a security handler that is not implemented yet.",
+        "note_zh": "lopdf 只提供解密，写入 AES-256 需要自实现安全处理器，未完成前不提供半成品。",
+        "status": "planned"
+      },
+      "operation": {
+        "category": "pdf",
+        "engine": "pdf",
+        "id": "pdf.encrypt",
+        "input_exts": [
+          "pdf"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "pdf",
+        "param_specs": [],
+        "quality_note_en": null,
+        "quality_note_zh": null,
+        "title_en": "Encrypt PDF",
+        "title_zh": "PDF 加密（设置密码）"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "document",
+        "engine": "document",
+        "id": "doc.office_to_pdf",
+        "input_exts": [
+          "doc",
+          "docx",
+          "xls",
+          "xlsx",
+          "ppt",
+          "pptx",
+          "odt",
+          "ods",
+          "odp",
+          "rtf",
+          "txt",
+          "csv"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "pdf",
+        "param_specs": [
+          {
+            "default": "high",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "high"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Layout fidelity",
+            "label_zh": "排版保真",
+            "name": "layout",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Rendered by LibreOffice; layout closely matches the original. Missing fonts are substituted and may shift slightly.",
+        "quality_note_zh": "由 LibreOffice 排版引擎输出，排版与原件基本一致；特殊字体缺失时会替换字体并导致细微位移。",
+        "title_en": "Office to PDF",
+        "title_zh": "Office 文档转 PDF"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "document",
+        "engine": "document",
+        "id": "doc.convert",
+        "input_exts": [
+          "md",
+          "markdown",
+          "html",
+          "htm",
+          "docx",
+          "odt",
+          "rtf",
+          "txt",
+          "epub",
+          "fb2",
+          "org",
+          "rst"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "docx",
+        "param_specs": [
+          {
+            "default": "docx",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "docx",
+                "html",
+                "md",
+                "odt",
+                "epub",
+                "txt"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Format",
+            "label_zh": "输出格式",
+            "name": "format",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Pandoc performs structural conversion; headings, lists and tables survive, but complex layout (columns, text boxes) is lost.",
+        "quality_note_zh": "由 Pandoc 做结构化转换，标题/列表/表格会保留，但复杂排版（分栏、文本框、艺术字）会丢失。",
+        "title_en": "Convert document",
+        "title_zh": "文档格式互转"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "document",
+        "engine": "document",
+        "id": "doc.text_to_pdf",
+        "input_exts": [
+          "txt",
+          "md",
+          "markdown",
+          "html",
+          "htm",
+          "rtf"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "pdf",
+        "param_specs": [],
+        "quality_note_en": "Text is first converted to DOCX and then typeset by LibreOffice, so CJK works; web scripts are not executed.",
+        "quality_note_zh": "先把文本转成 DOCX 再交给 LibreOffice 排版，因此支持中文与基础样式；不执行网页脚本。",
+        "title_en": "Text to PDF",
+        "title_zh": "文本 / Markdown 转 PDF"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "ebook",
+        "engine": "document",
+        "id": "ebook.convert",
+        "input_exts": [
+          "epub",
+          "fb2",
+          "md",
+          "html",
+          "txt"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "epub",
+        "param_specs": [
+          {
+            "default": "epub",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "epub",
+                "html",
+                "md",
+                "txt",
+                "docx"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Format",
+            "label_zh": "输出格式",
+            "name": "format",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Repaginated by Pandoc; chapters and TOC survive. DRM-protected ebooks cannot be processed.",
+        "quality_note_zh": "由 Pandoc 重排，目录与章节结构保留；DRM 加密的电子书无法处理。",
+        "title_en": "Convert ebook",
+        "title_zh": "电子书格式转换"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "document",
+        "engine": "document",
+        "id": "doc.pdf_to_word",
+        "input_exts": [
+          "pdf"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "docx",
+        "param_specs": [
+          {
+            "default": 150,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 400,
+              "min": 72
+            },
+            "label_en": "Render DPI",
+            "label_zh": "渲染分辨率",
+            "name": "dpi",
+            "required": false
+          },
+          {
+            "default": "width",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "width",
+                "page"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Fit",
+            "label_zh": "页面适配",
+            "name": "fit",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Important: the output is a Word file with one high-resolution image per page. It looks identical but text is not editable or searchable. Faithful native reflow needs commercial layout analysis, so this is labelled honestly instead of pretending.",
+        "quality_note_zh": "重要限制：输出为「每页一张高清图片」的 Word，视觉与原件一致但文字不可编辑、不可搜索。免费引擎无法可靠还原字体、分栏与表格结构，宁可如实说明也不假装原生转换。",
+        "title_en": "PDF to Word (image based)",
+        "title_zh": "PDF 转 Word（图片版）"
+      }
+    },
+    {
+      "availability": {
+        "note_en": "Requires generating an OOXML presentation with master and layout parts; still in progress.",
+        "note_zh": "需要生成含母版与版式的 OOXML 演示文稿，正在实现；在可用前不会以其它格式冒充。",
+        "status": "planned"
+      },
+      "operation": {
+        "category": "document",
+        "engine": "document",
+        "id": "doc.pdf_to_pptx",
+        "input_exts": [
+          "pdf"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "pptx",
+        "param_specs": [],
+        "quality_note_en": null,
+        "quality_note_zh": null,
+        "title_en": "PDF to PPT (image based)",
+        "title_zh": "PDF 转 PPT（图片版）"
+      }
+    },
+    {
+      "availability": {
+        "note_en": "Requires table layout analysis and cell reconstruction; only text/OCR extraction is available today.",
+        "note_zh": "需要表格版面分析 + 单元格重建，当前仅能提供 PDF→文本/OCR；不做“看起来像 Excel 的图片”。",
+        "status": "planned"
+      },
+      "operation": {
+        "category": "document",
+        "engine": "document",
+        "id": "doc.pdf_to_excel",
+        "input_exts": [
+          "pdf"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "xlsx",
+        "param_specs": [],
+        "quality_note_en": null,
+        "quality_note_zh": null,
+        "title_en": "PDF to Excel (table extraction)",
+        "title_zh": "PDF 转 Excel（表格识别）"
+      }
+    },
+    {
+      "availability": {
+        "note_en": "Vector-level reconstruction is deferred rather than producing misaligned slides.",
+        "note_zh": "矢量对象逐层还原需要完整 PDF 图形模型映射，暂缓；避免产出错位的假 PPT。",
+        "status": "planned"
+      },
+      "operation": {
+        "category": "document",
+        "engine": "document",
+        "id": "doc.pdf_to_ppt",
+        "input_exts": [
+          "pdf"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "pptx",
+        "param_specs": [],
+        "quality_note_en": null,
+        "quality_note_zh": null,
+        "title_en": "PDF to PPT (vector)",
+        "title_zh": "PDF 转 PPT（矢量版）"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "archive",
+        "engine": "archive",
+        "id": "archive.compress",
+        "input_exts": [
+          "*"
+        ],
+        "input_max": 500,
+        "input_min": 1,
+        "output_ext": "zip",
+        "param_specs": [
+          {
+            "default": "zip",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "zip",
+                "tar.gz",
+                "7z"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Format",
+            "label_zh": "压缩格式",
+            "name": "format",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Only the selected files are archived (without parent folders), keeping file names. 7Z requires the 7z binary.",
+        "quality_note_zh": "只打包所选文件本身（不含其父目录），保持文件名。7Z 需要本机安装 7z。",
+        "title_en": "Create archive",
+        "title_zh": "压缩为 ZIP / TAR.GZ / 7Z"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "archive",
+        "engine": "archive",
+        "id": "archive.extract",
+        "input_exts": [
+          "zip",
+          "tar",
+          "gz",
+          "rar",
+          "7z"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "zip",
+        "param_specs": [],
+        "quality_note_en": "Extracts into a folder next to the output; rejects absolute paths, `..`, symlinks and bombs. RAR needs unar or 7z.",
+        "quality_note_zh": "解压到输出目录下的同名文件夹；拒绝绝对路径、`..`、符号链接与超限炸弹。RAR 需要 unar 或 7z。",
+        "title_en": "Extract archive",
+        "title_zh": "解压 ZIP / TAR / GZ / RAR"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "ocr",
+        "engine": "tesseract",
+        "id": "ocr.image",
+        "input_exts": [
+          "png",
+          "jpg",
+          "jpeg",
+          "tif",
+          "tiff",
+          "bmp",
+          "webp"
+        ],
+        "input_max": 50,
+        "input_min": 1,
+        "output_ext": "txt",
+        "param_specs": [
+          {
+            "default": "eng",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "text",
+              "max_len": 64
+            },
+            "label_en": "Language (e.g. chi_sim+eng)",
+            "label_zh": "语言（如 chi_sim+eng）",
+            "name": "lang",
+            "required": false
+          },
+          {
+            "default": "3",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "choices": [
+                "3",
+                "6",
+                "11"
+              ],
+              "kind": "enum"
+            },
+            "label_en": "Page segmentation",
+            "label_zh": "版面模式",
+            "name": "psm",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Accuracy depends on sharpness, skew and installed language data; one .txt per input.",
+        "quality_note_zh": "识别质量取决于清晰度、倾斜与语言包；每个输入生成一个同名 .txt。",
+        "title_en": "OCR image",
+        "title_zh": "图片文字识别"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "ocr",
+        "engine": "tesseract",
+        "id": "ocr.pdf",
+        "input_exts": [
+          "pdf"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "txt",
+        "param_specs": [
+          {
+            "default": "eng",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "text",
+              "max_len": 64
+            },
+            "label_en": "Language",
+            "label_zh": "语言",
+            "name": "lang",
+            "required": false
+          },
+          {
+            "default": 200,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 500,
+              "min": 72
+            },
+            "label_en": "Render DPI",
+            "label_zh": "渲染分辨率",
+            "name": "dpi",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Pages are rasterized and recognized one by one, then concatenated; table columns are not reconstructed.",
+        "quality_note_zh": "先按 DPI 位图化再逐页识别，结果按页拼接；不做版面还原，表格会丢失列结构。",
+        "title_en": "OCR PDF",
+        "title_zh": "PDF 文字识别（扫描件）"
+      }
+    },
+    {
+      "availability": {
+        "status": "available"
+      },
+      "operation": {
+        "category": "ocr",
+        "engine": "tesseract",
+        "id": "ocr.searchable_pdf",
+        "input_exts": [
+          "pdf"
+        ],
+        "input_max": 1,
+        "input_min": 1,
+        "output_ext": "pdf",
+        "param_specs": [
+          {
+            "default": "eng",
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "text",
+              "max_len": 64
+            },
+            "label_en": "Language",
+            "label_zh": "语言",
+            "name": "lang",
+            "required": false
+          },
+          {
+            "default": 200,
+            "help_en": null,
+            "help_zh": null,
+            "kind": {
+              "kind": "int",
+              "max": 500,
+              "min": 72
+            },
+            "label_en": "Render DPI",
+            "label_zh": "渲染分辨率",
+            "name": "dpi",
+            "required": false
+          }
+        ],
+        "quality_note_en": "Keeps the page images and adds an invisible text layer so text can be selected and searched.",
+        "quality_note_zh": "输出保留页面图像，并在其上叠加不可见的文字层，可复制与检索；不会修改原页面内容。",
+        "title_en": "PDF to searchable PDF",
+        "title_zh": "扫描件转可搜索 PDF"
+      }
+    },
+    {
+      "availability": {
+        "note_en": "Tesseract performs poorly on handwriting; a dedicated model is required.",
+        "note_zh": "Tesseract 对手写体几乎不可用；需要专门的识别模型，暂不提供以免误导。",
+        "status": "planned"
+      },
+      "operation": {
+        "category": "ocr",
+        "engine": "tesseract",
+        "id": "ocr.handwriting",
+        "input_exts": [
+          "png",
+          "jpg",
+          "jpeg",
+          "tif",
+          "tiff",
+          "bmp",
+          "webp"
+        ],
+        "input_max": 10,
+        "input_min": 1,
+        "output_ext": "txt",
+        "param_specs": [],
+        "quality_note_en": null,
+        "quality_note_zh": null,
+        "title_en": "Handwriting recognition",
+        "title_zh": "手写体识别"
+      }
+    }
+  ],
+  "counts": {
+    "available": 39,
+    "operations": 45,
+    "unavailable": 6
+  },
+  "engines": [
+    {
+      "available": true,
+      "id": "ffmpeg",
+      "reason_en": null,
+      "reason_zh": null,
+      "resumable": false,
+      "tools": [
+        {
+          "name": "ffmpeg",
+          "ok": true,
+          "path": "/usr/bin/ffmpeg",
+          "version": "4.4.2"
+        },
+        {
+          "name": "ffprobe",
+          "ok": true,
+          "path": "/usr/bin/ffprobe",
+          "version": "4.4.2"
+        }
+      ],
+      "version": "4.4.2"
+    },
+    {
+      "available": true,
+      "id": "imagemagick",
+      "reason_en": null,
+      "reason_zh": null,
+      "resumable": false,
+      "tools": [
+        {
+          "name": "convert",
+          "ok": true,
+          "path": "/usr/bin/convert",
+          "version": "6.9.11"
+        }
+      ],
+      "version": "6.9.11"
+    },
+    {
+      "available": true,
+      "id": "pdf",
+      "reason_en": null,
+      "reason_zh": null,
+      "resumable": false,
+      "tools": [
+        {
+          "name": "gs",
+          "ok": true,
+          "path": "/usr/bin/gs",
+          "version": "9.55.0"
+        },
+        {
+          "name": "pdftoppm",
+          "ok": true,
+          "path": "/usr/bin/pdftoppm",
+          "version": "22.02.0"
+        },
+        {
+          "name": "pdfimages",
+          "ok": true,
+          "path": "/usr/bin/pdfimages",
+          "version": "22.02.0"
+        }
+      ],
+      "version": "lopdf 0.1.0"
+    },
+    {
+      "available": true,
+      "id": "document",
+      "reason_en": null,
+      "reason_zh": null,
+      "resumable": false,
+      "tools": [
+        {
+          "name": "soffice",
+          "ok": true,
+          "path": "/usr/bin/soffice",
+          "version": "7.3.7.2"
+        },
+        {
+          "name": "pandoc",
+          "ok": true,
+          "path": "/usr/bin/pandoc",
+          "version": "3.1.8"
+        },
+        {
+          "name": "pdftoppm",
+          "ok": true,
+          "path": "/usr/bin/pdftoppm",
+          "version": "22.02.0"
+        }
+      ],
+      "version": "7.3.7.2"
+    },
+    {
+      "available": true,
+      "id": "archive",
+      "reason_en": null,
+      "reason_zh": null,
+      "resumable": false,
+      "tools": [
+        {
+          "name": "unar",
+          "ok": true,
+          "path": "/usr/bin/unar",
+          "version": "1.10.1"
+        }
+      ],
+      "version": "zip/tar (rust) + optional 7z/unar"
+    },
+    {
+      "available": true,
+      "id": "tesseract",
+      "reason_en": null,
+      "reason_zh": null,
+      "resumable": false,
+      "tools": [
+        {
+          "name": "tesseract",
+          "ok": true,
+          "path": "/usr/bin/tesseract",
+          "version": "4.1.1"
+        },
+        {
+          "name": "languages",
+          "ok": true,
+          "path": null,
+          "version": "chi_sim,eng,osd"
+        }
+      ],
+      "version": "4.1.1"
+    }
+  ],
+  "platform": "linux",
+  "version": "0.1.0"
+}

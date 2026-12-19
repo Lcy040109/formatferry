@@ -1,0 +1,46 @@
+# Changelog
+
+本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+
+## 0.1.0 — 品牌与首个可运行版本（2026-12-19）
+
+品牌定名 **格舟 · FormatFerry**（格式无界，转换自由 / Transform Anything, Anywhere.），
+许可证定为 GPL-3.0-or-later，全部代码、资源、文档统一到 `formatferry`。
+
+### 品牌
+- 原创 Logo：折纸帆船（带折角的文件页主帆 + 三角前帆 + 船身 + 双向转换箭头的几何抽象）。
+- 全套资源由 `assets/branding/generate_branding.py` 生成：SVG（主/反白/深色/单色/横竖 lockup）、1024 主图标、
+  Android 自适应前后景/单色、iOS AppIcon（13 尺寸）、Windows ICO、macOS ICNS、Linux 8 档、Web favicon 与
+  PWA 192/512 + maskable、托盘图标、10 个功能模块线性图标、社交预览封面、README 横幅。
+- 设计 token 重写为品牌四色（#5267FF / #17C6B1 / #111B31 / #F4F6FA），默认强调色改为渡轮蓝。
+- 桌面/移动/Web 启动页、manifest、窗口标题、安装包元信息全部换新。
+
+## 0.1.0 — 2026-12-19
+
+首个可运行版本：Flutter 界面 + Rust 引擎 + CLI + C ABI + HTTP 服务 + Docker 定义。
+
+### 引擎（44 个真实用例全部通过）
+- 视频/音频：FFmpeg 10 个操作，`-progress` 解析真实百分比。
+- 图片：ImageMagick 8 个操作（含转 PDF、批量、清 EXIF）。
+- PDF：11 个操作（合并/拆分/提取/重排/旋转/水印/压缩/转图/转文字/提图/图片转 PDF）。
+- 文档：Office→PDF、格式互转、文字→PDF、PDF→Word（图片版 docx）。
+- 电子书：Pandoc 路径的 EPUB/TXT/HTML 互转。
+- 压缩：纯 Rust ZIP/TAR.GZ，外部 7z/unar 可选。
+- OCR：Tesseract 3 个操作（图片/PDF/可搜索 PDF）。
+
+### 平台与界面
+- 六端 Flutter 工程（android/ios/linux/macos/windows/web），桌面侧边导航、移动底部导航。
+- 浅色/深色/跟随系统 + 六种主题色 + 中英双语（可跟随系统）。
+- Linux 桌面与 Web/PWA 已实际构建并运行截图；Web 连本地 Rust 服务端实测能力矩阵与历史。
+
+### 安全
+- 魔数/扩展名一致性、拒绝符号链接与可执行文件、输出目录约束、压缩包条目穿越与压缩炸弹防护、子进程超时与真实取消。
+
+### 修复
+- 相对输入路径在引擎切换工作目录后失效。
+- `pdf.to_text` 对 LibreOffice 子集字体取不到字（改优先 `pdftotext`）。
+- Dart 侧收不到进度回调（`NativeCallable.listener` 必须在主 isolate）。
+- Linux 启动页崩溃（Scaffold 无 MaterialApp 祖先）。
+- 打包时 CLI 覆盖同名 GUI 二进制。
+- 引擎版本号展示整行版权声明。
+- Web 端错误地显示“本地离线”，改为默认局域网并给出可操作提示。

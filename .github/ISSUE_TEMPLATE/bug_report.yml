@@ -1,0 +1,55 @@
+name: 转换结果不对 / 功能异常
+description: 某个转换失败、结果格式不对、界面报错
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请勿上传含有隐私的文件。把关键特征（格式、体积、页数、是否加密）写清楚即可复现。
+        安全漏洞请走 Security → Report a vulnerability，不要用这个模板。
+  - type: input
+    id: version
+    attributes:
+      label: 格舟版本
+      placeholder: 0.1.0 / commit sha
+    validations: { required: true }
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 平台
+      options: [Windows, macOS, Linux, Android, iOS, Web/PWA, Docker 自托管, CLI]
+    validations: { required: true }
+  - type: input
+    id: op
+    attributes:
+      label: 转换操作 ID
+      description: 运行 `formatferry ops` 或在界面日志里可以看到，例如 `image.convert`
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 导入 xxx.pdf（3 页，含扫描图）
+        2. 选择 PDF 转 Word
+        3. …
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果 vs 实际结果
+    validations: { required: true }
+  - type: textarea
+    id: logs
+    attributes:
+      label: 错误日志 / 界面提示
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认
+      options:
+        - label: 我已确认操作 ID 在该平台上显示为"可用"（`formatferry probe`）
+          required: true
+        - label: 我没有在附件里包含隐私文件
+          required: true

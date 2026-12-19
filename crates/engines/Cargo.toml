@@ -1,0 +1,19 @@
+[package]
+name = "formatferry-engines"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+formatferry-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+zip.workspace = true
+tar.workspace = true
+lopdf.workspace = true
+flate2 = "1"
+tracing.workspace = true
+tempfile = "3"
+
+[dev-dependencies]
+tempfile = "3"

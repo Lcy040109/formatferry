@@ -1,0 +1,32 @@
+# 自托管起法：docker compose -f docker/compose.yaml up -d
+services:
+  formatferry:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        WITH_OFFICE: "true"
+    image: formatferry:0.1.0
+    container_name: formatferry
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    environment:
+      # 强烈建议改成自己的随机串；留空则任何能访问端口的人都能提交任务。
+      FORMATFERRY_TOKEN: "change-me-please"
+      FORMATFERRY_MAX_PARALLEL: "2"
+      FORMATFERRY_TIMEOUT_SECS: "1800"
+    volumes:
+      - formatferry-data:/data
+    # 有独显/核显要做硬件转码时再取消注释（当前引擎为软件编码）。
+    # devices:
+    #   - /dev/dri:/dev/dri
+    healthcheck:
+      test: ["CMD", "formatferry", "probe"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  formatferry-data:

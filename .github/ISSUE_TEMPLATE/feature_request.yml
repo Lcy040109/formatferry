@@ -1,0 +1,26 @@
+name: 功能建议 / 新格式支持
+description: 想要新的转换能力、新格式或交互改进
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你想解决什么问题
+      placeholder: 我有大量 HEIC 照片，需要…
+    validations: { required: true }
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 你希望的方案
+    validations: { required: true }
+  - type: input
+    id: engine
+    attributes:
+      label: 可用的开源引擎（如知道）
+      placeholder: libheif / ImageMagick / …
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 主要使用的平台
+      options: [Windows, macOS, Linux, Android, iOS, Web/PWA, Docker, CLI, 全部]
+    validations: { required: true }

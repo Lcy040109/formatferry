@@ -1,0 +1,156 @@
+name: release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  # 正式版必须先把测试跑绿，否则不出包
+  gate:
+    name: gate / tests must pass
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: 系统引擎
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libreoffice pandoc imagemagick ghostscript \
+            poppler-utils tesseract-ocr tesseract-ocr-chi-sim p7zip-full unar fonts-noto-cjk
+      - name: 单元测试 + 真实转换
+        run: |
+          cargo build -p formatferry-cli
+          cargo test --workspace
+          bash scripts/make_fixtures.sh .fixtures
+          bash scripts/real_tests.sh
+
+  artifacts:
+    needs: gate
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            name: linux-x86_64
+          - os: windows-latest
+            name: windows-x64
+          - os: macos-14
+            name: macos-universal
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Linux 构建
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update && sudo apt-get install -y libgtk-3-dev ninja-build clang cmake pkg-config
+          cargo build --release -p formatferry-ffi -p formatferry-cli -p formatferry-server
+          cd ui && flutter pub get && flutter build linux --release
+          mkdir -p build/linux/x64/release/bundle/lib build/linux/x64/release/bundle/bin
+          cp ../target/release/libformatferry.so build/linux/x64/release/bundle/lib/
+          cp ../target/release/formatferry build/linux/x64/release/bundle/bin/formatferry-cli
+          cp ../target/release/formatferry-server build/linux/x64/release/bundle/bin/
+          cd build/linux/x64/release && tar -czf "$GITHUB_WORKSPACE/formatferry-${{ matrix.name }}.tar.gz" bundle
+      - name: Windows 构建
+        if: matrix.os == 'windows-latest'
+        run: |
+          cargo build --release -p formatferry-ffi
+          cd ui; flutter pub get; flutter build windows --release
+          Copy-Item ../target/release/formatferry.dll build/windows/x64/runner/Release/
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath "$env:GITHUB_WORKSPACE/formatferry-${{ matrix.name }}.zip"
+      - name: macOS 构建
+        if: matrix.os == 'macos-14'
+        run: |
+          cargo build --release --target aarch64-apple-darwin -p formatferry-ffi
+          cd ui; flutter pub get; flutter build macos --release
+          APP=$(ls -d build/macos/Build/Products/Release/*.app | head -1)
+          mkdir -p "$APP/Contents/Frameworks"
+          cp ../target/aarch64-apple-darwin/release/libformatferry.dylib "$APP/Contents/Frameworks/"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "$GITHUB_WORKSPACE/formatferry-${{ matrix.name }}.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formatferry-${{ matrix.name }}
+          path: formatferry-${{ matrix.name }}.*
+
+  web:
+    needs: gate
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: |
+          cd ui && flutter pub get && flutter build web --release --pwa-strategy=offline-first
+          cd build && tar -czf "$GITHUB_WORKSPACE/formatferry-web.tar.gz" web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formatferry-web
+          path: formatferry-web.tar.gz
+
+  docker:
+    name: docker / ghcr multi-arch
+    needs: gate
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  publish:
+    needs: [artifacts, web, docker]
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: SHA256
+        run: |
+          cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS && cat SHA256SUMS
+      - name: 分类预览版/正式版
+        id: kind
+        run: |
+          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then echo "prerelease=true" >> $GITHUB_OUTPUT; else echo "prerelease=false" >> $GITHUB_OUTPUT; fi
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          prerelease: ${{ steps.kind.outputs.prerelease }}
+          body_path: CHANGELOG.md

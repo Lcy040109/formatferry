@@ -1,0 +1,29 @@
+# Rust
+/target
+**/*.rs.bk
+
+# Flutter / Dart
+ui/.dart_tool
+ui/build
+ui/.flutter-plugins*
+ui/.packages
+ui/**/GeneratedPluginRegistrant.*
+ui/android/.gradle
+ui/android/local.properties
+ui/ios/Pods
+ui/macos/Pods
+ui/windows/flutter/ephemeral
+ui/linux/flutter/ephemeral
+ui/macos/Flutter/ephemeral
+ui/ios/Flutter/ephemeral
+ui/.idea
+
+# 测试与产物
+.fixtures/
+.out/
+dist/
+*.log
+
+# 系统
+.DS_Store
+Thumbs.db

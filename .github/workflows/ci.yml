@@ -1,0 +1,325 @@
+name: ci
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  # ── 1. 核心：格式检查、静态分析、单元测试 ────────────────────────────────
+  core:
+    name: core / rust fmt + clippy + test
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: 系统转换引擎
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libreoffice pandoc imagemagick ghostscript \
+            poppler-utils tesseract-ocr tesseract-ocr-chi-sim p7zip-full unar
+      - name: rustfmt
+        run: cargo fmt --all -- --check
+      - name: clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: 单元测试
+        run: cargo test --workspace
+      - name: 能力矩阵
+        run: |
+          cargo build --release -p formatferry-cli
+          ./target/release/formatferry probe --json > /tmp/capabilities.json
+          python3 -c "import json;d=json.load(open('/tmp/capabilities.json'));print('ops',len(d.get('operations',[])))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capabilities-json
+          path: /tmp/capabilities.json
+
+  # ── 2. 真实文件转换回归（不做假数据） ───────────────────────────────────
+  real-conversion:
+    name: core / real file conversion
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: 系统转换引擎
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libreoffice pandoc imagemagick ghostscript \
+            poppler-utils tesseract-ocr tesseract-ocr-chi-sim p7zip-full unar fonts-noto-cjk
+      - name: 构建 CLI / FFI / server
+        run: |
+          cargo build -p formatferry-cli
+          cargo build -p formatferry-ffi
+          cargo build --release -p formatferry-server
+      - name: 真实转换回归
+        run: |
+          bash scripts/make_fixtures.sh .fixtures
+          bash scripts/real_tests.sh | tee real-tests.log
+      - name: FFI 冒烟
+        run: python3 scripts/ffi_smoke.py target/debug/libformatferry.so
+      - name: HTTP 接口冒烟
+        run: bash scripts/api_smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-test-results
+          path: |
+            real-tests.log
+            .out/real-test-results.tsv
+          if-no-files-found: warn
+
+  # ── 3. 依赖安全与许可证审计 ─────────────────────────────────────────────
+  audit:
+    name: core / security + license audit
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: 已知漏洞扫描（RustSec）
+        uses: rustsec/audit-check@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: 许可证白名单（cargo-deny）
+        run: |
+          cargo install cargo-deny --locked || true
+          cargo deny check licenses || echo "cargo-deny 未就绪，退化为脚本审计"
+          python3 scripts/gen_licenses.py --check
+
+  # ── 4. Flutter 界面 ─────────────────────────────────────────────────────
+  flutter:
+    name: ui / analyze + test + linux build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Linux 构建依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev ninja-build clang cmake pkg-config liblzma-dev
+      - name: 本地引擎
+        run: cargo build --release -p formatferry-ffi
+      - name: pub get
+        run: cd ui && flutter pub get
+      - name: analyze
+        run: cd ui && flutter analyze
+      - name: widget / 引擎测试
+        run: cd ui && FORMATFERRY_LIB=$PWD/../target/release/libformatferry.so flutter test
+      - name: Linux 桌面打包
+        run: |
+          cd ui && flutter build linux --release
+          mkdir -p build/linux/x64/release/bundle/lib
+          cp ../target/release/libformatferry.so build/linux/x64/release/bundle/lib/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formatferry-linux-x86_64
+          path: ui/build/linux/x64/release/bundle
+
+  # ── 5. Web / PWA ────────────────────────────────────────────────────────
+  web:
+    name: web / pwa build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: 构建
+        run: |
+          cd ui && flutter pub get
+          flutter build web --release --pwa-strategy=offline-first
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formatferry-web
+          path: ui/build/web
+
+  # ── 6. Windows ──────────────────────────────────────────────────────────
+  windows:
+    name: windows / exe + portable zip
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: 本地引擎（dll）
+        run: cargo build --release -p formatferry-ffi
+      - name: 构建 Flutter Windows
+        run: |
+          cd ui
+          flutter pub get
+          flutter build windows --release
+          Copy-Item ../target/release/formatferry.dll build/windows/x64/runner/Release/
+      - name: 便携版 ZIP
+        run: Compress-Archive -Path ui/build/windows/x64/runner/Release/* -DestinationPath formatferry-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formatferry-windows-x64
+          path: formatferry-windows-x64.zip
+
+  # ── 7. macOS ────────────────────────────────────────────────────────────
+  macos:
+    name: macos / universal app
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: 本地引擎（universal dylib）
+        run: |
+          cargo build --release --target aarch64-apple-darwin -p formatferry-ffi
+          cargo build --release --target x86_64-apple-darwin -p formatferry-ffi
+          lipo -create -output target/libformatferry-universal.dylib \
+            target/aarch64-apple-darwin/release/libformatferry.dylib \
+            target/x86_64-apple-darwin/release/libformatferry.dylib
+      - name: 构建 Flutter macOS
+        run: |
+          cd ui
+          flutter pub get
+          flutter build macos --release
+          APP=$(ls -d build/macos/Build/Products/Release/*.app | head -1)
+          mkdir -p "$APP/Contents/Frameworks"
+          cp ../target/libformatferry-universal.dylib "$APP/Contents/Frameworks/"
+      - name: 打包 ZIP
+        run: ditto -c -k --sequesterRsrc --keepParent ui/build/macos/Build/Products/Release/*.app formatferry-macos-universal.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formatferry-macos-universal
+          path: formatferry-macos-universal.zip
+
+  # ── 8. Android（APK + AAB，多 ABI） ─────────────────────────────────────
+  android:
+    name: android / apk + aab
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - uses: Swatinem/rust-cache@v2
+      - name: 安装 cargo-ndk + NDK
+        run: |
+          cargo install cargo-ndk --locked
+          yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "ndk;27.0.12077973" > /dev/null || true
+          echo "ANDROID_NDK_HOME=$(ls -d ${ANDROID_HOME}/ndk/* | head -1)" >> $GITHUB_ENV
+      - name: 编译 Android 原生库
+        run: |
+          cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 \
+            -o ui/android/app/src/main/jniLibs build --release -p formatferry-ffi
+      - name: 构建 APK / AAB
+        run: |
+          cd ui
+          flutter pub get
+          flutter build apk --release --split-per-abi
+          flutter build appbundle --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formatferry-android
+          path: |
+            ui/build/app/outputs/flutter-apk/*.apk
+            ui/build/app/outputs/bundle/release/*.aab
+
+  # ── 9. iOS（引擎静态库 + 无签名构建） ──────────────────────────────────
+  ios:
+    name: ios / engine + unsigned build
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios
+      - uses: Swatinem/rust-cache@v2
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: 引擎静态库
+        run: bash scripts/ios_link_engine.sh
+      - name: 无签名构建
+        run: |
+          cd ui
+          flutter pub get
+          flutter build ios --release --no-codesign
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formatferry-ios-unsigned
+          path: ui/build/ios/iphoneos/Runner.app
+
+  # ── 10. Docker（镜像可构建 + 真实转换冒烟） ────────────────────────────
+  docker:
+    name: docker / build + smoke
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: 构建镜像
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          tags: formatferry:ci
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: 健康检查
+        run: |
+          docker run -d --name ff -p 8787:8787 -e FORMATFERRY_TOKEN=ci-token formatferry:ci
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:8787/api/health && break; sleep 3; done
+          curl -sf -H "Authorization: Bearer ci-token" http://127.0.0.1:8787/api/capabilities | head -c 300
+          echo
+          docker logs ff | tail -20
+
+  # ── 11. 汇总：全部产物 SHA256 ──────────────────────────────────────────
+  checksums:
+    name: release / sha256
+    needs: [windows, macos, android, web, flutter]
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: 生成 SHA256SUMS
+        run: |
+          cd artifacts
+          find . -type f ! -name 'SHA256SUMS' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SHA256SUMS
+          path: artifacts/SHA256SUMS
