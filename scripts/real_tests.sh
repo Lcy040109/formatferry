@@ -11,6 +11,9 @@ T="./target/debug/formatferry"
 FIX=".fixtures"
 OUT=".out"
 RESULT="$OUT/real-test-results.tsv"
+# 每次从干净产物目录开始：否则上一次跑剩下的 .out 会让"本应失败"的用例
+# ——例如 pdf.to_text 依赖 doc.text_to_pdf 的产物——在本地虚假通过（CI 无残留就暴露）。
+rm -rf "$OUT"
 mkdir -p "$OUT"
 : > "$RESULT"
 
@@ -81,6 +84,11 @@ run image.batch_convert webp --op image.batch_convert --in "$FIX/photo.png" --in
 run image.to_pdf pdf --op image.to_pdf --in "$FIX/photo.jpg" --in "$FIX/plasma.png" --param quality=85
 run image.strip_exif jpg --op image.strip_exif --in "$FIX/photo.jpg"
 
+echo "== 文档（先跑，为 PDF 用例提供真实输入）=="
+run doc.office_to_pdf pdf --op doc.office_to_pdf --in "$FIX/note.docx"
+run doc.convert docx --op doc.convert --in "$FIX/note.md" --param format=docx
+run doc.text_to_pdf pdf --op doc.text_to_pdf --in "$FIX/note.md"
+
 echo "== PDF =="
 FIRST_PDF=$(find "$OUT/image.to_pdf" -name '*.pdf' | head -1)
 run pdf.merge pdf --op pdf.merge --in "$FIRST_PDF" --in "$FIRST_PDF"
@@ -108,11 +116,8 @@ run media.audio.trim mp3 --op media.audio.trim --in "$FIX/tone.mp3" --param star
 run media.audio.merge mp3 --op media.audio.merge --in "$FIX/tone.mp3" --in "$FIX/tone.flac"
 run media.audio.normalize mp3 --op media.audio.normalize --in "$FIX/tone.wav" --param target=-16
 
-echo "== 文档 =="
-run doc.office_to_pdf pdf --op doc.office_to_pdf --in "$FIX/note.docx"
-run doc.convert docx --op doc.convert --in "$FIX/note.md" --param format=docx
-run doc.text_to_pdf pdf --op doc.text_to_pdf --in "$FIX/note.md"
 run doc.pdf_to_word docx --op doc.pdf_to_word --in "$FIRST_PDF" --param dpi=120
+# 注：doc.* 的生命周期在上面的“文档”段落里已跑完（必须在 PDF 段落之前）
 run ebook.convert epub --op ebook.convert --in "$FIX/note.md" --param format=epub
 
 echo "== 压缩 / OCR =="

@@ -385,7 +385,11 @@ pub fn scan_zip(path: &Path, limits: &ArchiveLimits) -> Result<ArchiveScan, Core
                 limits.max_entries
             )));
         }
-        let name = entry.name().to_string();
+        // zip 9 起 name() 返回 Result<Cow<str>, ZipError>：非法 UTF-8 名字必须当作可疑包拒绝
+        let name = entry
+            .name()
+            .map_err(|e| CoreError::guard(format!("zip entry {i} has invalid name: {e}")))?
+            .to_string();
         if name.len() > limits.max_name_len {
             return Err(CoreError::guard(format!(
                 "archive entry name too long: {} chars",

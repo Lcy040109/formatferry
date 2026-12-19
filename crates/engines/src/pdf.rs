@@ -995,7 +995,7 @@ impl LopdfEngine {
         let password = job.param_str("password").unwrap_or_default();
         let mut doc = load(&job.inputs[0])?;
         if doc.is_encrypted() {
-            doc.decrypt(password.as_bytes())
+            doc.decrypt(password.as_str())
                 .map_err(|e| EngineError::invalid_input(format!("decryption failed: {e}")))?;
             doc.trailer.remove(b"Encrypt");
             doc.trailer.remove(b"ID");

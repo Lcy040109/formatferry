@@ -119,10 +119,13 @@ jobs:
           cache: true
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Linux 构建依赖
+      - name: 构建依赖 + 测试素材依赖
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev ninja-build clang cmake pkg-config liblzma-dev
+          sudo apt-get install -y libgtk-3-dev ninja-build clang cmake pkg-config liblzma-dev \
+            imagemagick ffmpeg
+          # ui/test/local_engine_test.dart 跑的是真实图片转换，需要 .fixtures 里的真实素材
+          bash scripts/make_fixtures.sh .fixtures
       - name: 本地引擎
         run: cargo build --release -p formatferry-ffi
       - name: pub get
