@@ -43,8 +43,9 @@ jobs:
           - os: macos-14
             name: macos-universal
     # macOS 条目在拿不到托管 macOS runner 的账号上会被平台直接 cancelled，
-    # 用 continue-on-error 保证它不会拖垮整次 Release（产物缺失会写进 Release 说明）。
-    continue-on-error: ${{ matrix.os == 'macos-14' }}
+    # 一旦某个 job 以 cancelled 结束，依赖它的 publish 会被连带 skip、整次 run 也会被判为
+    # cancelled，所以这里直接跳过（连 job 都不创建），配合下面 publish 的 !cancelled()。
+    if: ${{ matrix.os != 'macos-14' || vars.FORMATFERRY_APPLE_CI == 'true' }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -138,7 +139,10 @@ jobs:
           cache-to: type=gha,mode=max
 
   publish:
-    needs: [artifacts, web, docker]
+    needs: [gate, artifacts, web, docker]
+    # artifacts 是 matrix，macOS 条目默认被 if 跳过；needs 里出现被跳过的 job 时本 job 默认也会跳过，
+    # 因此显式放开，只要求 gate 真的通过、且本次运行没有被取消。
+    if: ${{ !cancelled() && needs.gate.result == 'success' }}
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
