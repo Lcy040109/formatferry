@@ -57,27 +57,26 @@
 | 六 | 局域网服务 / Docker 自托管 | ✅ 服务端与镜像定义完成并实测接口 |
 | 七 | 真实文件测试、性能、安全审计、打包 | ✅ Linux/Web 已出包（`dist/`）；移动与 Apple/Windows 出包需对应 SDK |
 
-**真实测试结果：44 个真实文件转换用例全部通过**（`docs/test-report.md`），另有 17 个 Rust 单元测试、
+**真实测试结果：47 个真实文件转换用例全部通过**（`docs/test-report.md`），另有 18 个 Rust 单元测试、
 Dart→C ABI 集成测试、Flutter 界面与启动回归测试、HTTP 接口 7 项冒烟、Linux 桌面实机启动验证。
 
 ![首页](docs/screenshots/home-zh.png)
 
 不可用/未实现的能力不会被假装实现，界面上会写明原因，例如：
 
-- `pdf.encrypt`（写入 AES-256）——开发中，只提供“授权解密”
-- `doc.pdf_to_pptx` / `doc.pdf_to_excel` / `doc.pdf_to_ppt`——开发中，不用图片冒充表格/幻灯片
+- `doc.pdf_to_excel` / `doc.pdf_to_ppt`（矢量版）——需表格版面分析与矢量图形模型映射，开发中，不用图片冒充表格/原生幻灯片
 - `media.video.hardware_encode`——需要逐平台接入 VAAPI / VideoToolbox / MediaCodec 并真机验证
 - `ocr.handwriting`——Tesseract 对手写体几乎不可用，等专用模型
-- PDF→Word 产出的是**每页一张高清图**的 DOCX：排版保真、文字不可编辑，界面上明确标注
+- PDF→Word / PDF→PPTX 产出的是**每页一张高清图**的 DOCX / PPTX：排版保真、文字不可编辑，界面上明确标注
 
 ---
 
 ## 功能一览
 
 **文档**：PDF / Word / Excel / PPT / TXT / Markdown / HTML / CSV / RTF / ODT 之间按引擎能力互转，
-重点链路 PDF→Word（图片版）、Office→PDF、Markdown→DOCX/EPUB/PDF。
+重点链路 PDF→Word/PPTX（图片版）、Office→PDF、Markdown→DOCX/EPUB/PDF。
 
-**PDF**：合并、拆分、压缩、旋转、提取页面、页面重排、水印（ASCII）、加密解密（解密）、OCR、提取图片、提取文本。
+**PDF**：合并、拆分、压缩、旋转、提取页面、页面重排、水印（ASCII）、加密（RC4-128 口令）与授权解密、OCR、提取图片、提取文本。
 
 **视频**：MP4 / MKV / AVI / MOV / WMV / FLV / WebM / TS，压缩、裁剪、合并、转 GIF、提取音频、改分辨率/码率/帧率/编码。
 
@@ -99,8 +98,9 @@ Dart→C ABI 集成测试、Flutter 界面与启动回归测试、HTTP 接口 7 
 | **局域网** | 同一网络里的电脑 / NAS（`formatferry-server`） | 只发到你填的服务器地址 |
 | **自托管** | 你自己的 Docker 部署 | 只发到你的服务器 |
 
-任何情况下都不会未经授权把文件上传到第三方服务。网页版没有本地引擎，必须连局域网或自托管服务，
-界面会直接说明这一点，而不是假装“在浏览器里转换”。
+任何情况下都不会未经授权把文件上传到第三方服务。网页版没有本地引擎，默认请求当前站点的
+同源后端；公开部署后，访客打开链接即可转换，无需在访客本机启动任何程序。浏览器内零后端的
+WASM 子集仍在规划中，界面会如实说明，而不是假装“在浏览器里转换”。
 
 ---
 
@@ -140,11 +140,18 @@ FORMATFERRY_BIND=0.0.0.0:8787 FORMATFERRY_PWA_DIR=ui/build/web \
   ./target/release/formatferry-server
 ```
 
+网页端默认与后端**同源**：服务地址留空即请求当前站点，公开托管无需手填地址；只有连接
+另一台局域网设备或另外的服务时，才在设置里填写地址。纯静态托管（如 GitHub Pages）
+没有后端进程，不能完成转换，边界与部署方式见 `docs/web-standalone.md`。
+
 ### 4. Docker 自托管
 
 ```bash
+# 先把网页产物打包进 docker/pwa（CI 自动完成；本地手动跑一次即可）
+bash scripts/build-web-pwa.sh
 docker compose -f docker/compose.yaml up -d --build
-# 打开 http://<服务器>:8787，首次使用在设置里填同样的 token
+# 打开 http://<服务器>:8787；网页同源调用后端，服务地址留空即可。
+# 若后端设了 FORMATFERRY_TOKEN，在设置里填入同一 token。
 ```
 
 ---
@@ -193,7 +200,7 @@ scripts/                 测试素材、回归脚本、打包脚本
 ```bash
 cargo test                                   # Rust 单元测试
 bash scripts/make_fixtures.sh .fixtures      # 生成真实测试素材
-bash scripts/real_tests.sh                   # 44 个真实转换回归
+bash scripts/real_tests.sh                   # 47 个真实转换回归
 python3 scripts/ffi_smoke.py                 # C ABI 冒烟
 cd ui && flutter test                        # Dart/FFI/界面测试
 bash scripts/api_smoke.sh                    # HTTP 接口真实调用
@@ -210,7 +217,7 @@ bash scripts/api_smoke.sh                    # HTTP 接口真实调用
 | Linux x86_64 | ✅ CI 实际构建 + Release 资产 | `formatferry-linux-x86_64.tar.gz` |
 | Windows x64 | ✅ CI 实际构建 + Release 资产 | `formatferry-windows-x64.zip`（解压即用） |
 | Android | ✅ CI 实际构建 + Release 资产 | `formatferry-android-universal-<版本>.apk`（通用包，直接侧载安装）、`formatferry-android-<版本>.aab`（上架用） |
-| Web / PWA | ✅ 已实际 `flutter build web` | `formatferry-web.tar.gz`；在线版走 GitHub Pages |
+| Web / PWA | ✅ 已实际 `flutter build web` | 静态包 `formatferry-web.tar.gz`（纯静态，单独托管不能转换）；自包含回退包 `formatferry-web-selfhost-linux-x86_64.tar.gz` / `formatferry-web-selfhost-windows-x64.zip`（内置本机后端，解压启动即用）；公开部署用 Docker 镜像，后端同源托管前端，打开链接即可转换 |
 | macOS / iOS | 🟡 工程就绪，等 Apple 构建环境 | 需要 macOS runner 与签名证书，见 `docs/platforms.md` |
 
 **Android 安装说明**：到 [Releases](https://github.com/Lcy040109/formatferry/releases) 下载

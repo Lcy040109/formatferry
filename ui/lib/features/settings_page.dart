@@ -218,7 +218,11 @@ class _SettingsPageState extends State<SettingsPage> {
                   controller: _url,
                   decoration: InputDecoration(
                     labelText: t.serverUrl,
-                    hintText: 'http://192.168.1.10:8787',
+                    hintText: kIsWeb
+                        ? (chinese
+                            ? '留空即使用当前站点（同源）'
+                            : 'Leave empty to use this site (same origin)')
+                        : 'http://192.168.1.10:8787',
                   ),
                   onSubmitted: (v) =>
                       widget.state.updateServer(url: v.trim()),
@@ -333,7 +337,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     onPressed: () => showLicensePage(
                       context: context,
                       applicationName: 'FormatFerry',
-                      applicationVersion: caps?.version ?? '0.1.1',
+                      applicationVersion: caps?.version ?? '',
                       applicationLegalese:
                           'Offline-first converter · MIT licensed third-party components',
                     ),
@@ -342,7 +346,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                   OutlinedButton.icon(
                     onPressed: () => launchUrl(
-                      Uri.parse('https://github.com/formatferry-app/formatferry'),
+                      Uri.parse('https://github.com/Lcy040109/formatferry'),
                     ),
                     icon: const Icon(Icons.code, size: 16),
                     label: const Text('Source'),

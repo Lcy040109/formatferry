@@ -33,10 +33,12 @@ jobs:
       - name: 说明页（网页版无本地引擎）
         run: |
           cat > ui/build/web/README-DEPLOY.txt <<'TXT'
-          这是格舟 FormatFerry 的网页版静态站点。
-          浏览器内无法运行 FFmpeg/LibreOffice 等本地引擎，因此：
-            · 连接局域网/自托管的 FormatFerry Server 后可转换任意格式；
-            · 未连接时仅能浏览界面与能力矩阵，界面会明确提示，不做假装转换。
+          这是格舟 FormatFerry 的网页版静态站点（GitHub Pages 纯静态托管）。
+          纯静态站点没有后端进程，本身不能完成转换：
+            · 浏览器内无法运行 FFmpeg/LibreOffice 等本地引擎；
+            · 转换需要一个后端服务：Docker 公开部署时后端与前端同源，打开链接即可用；
+              或在设置里连接局域网/自托管的 FormatFerry Server；
+            · 未连接后端时仅能浏览界面与能力矩阵，界面会明确提示，不做假装转换。
           TXT
       - uses: actions/configure-pages@v5
         with:

@@ -39,7 +39,7 @@ Chinese documentation: [`README.md`](README.md) · Capability matrix: [`docs/cap
 | **LAN** | A desktop/NAS running `formatferry-server` | Only to the server address you enter |
 | **Self-hosted** | Your own Docker deployment | Only to your own server |
 
-Nothing is ever uploaded to a third party without your explicit action.
+Nothing is ever uploaded to a third party without your explicit action. The web build calls its own backend by default (same origin): with a public deployment, visitors convert right after opening the link. A pure static host has no backend process and cannot perform conversion.
 
 ## Quick start
 
@@ -55,7 +55,8 @@ cd ui && flutter pub get
 cargo build --release -p formatferry-ffi
 flutter run -d linux      # or windows / macos / chrome / android device
 
-# Self-hosted
+# Self-hosted: build the web PWA first, then the Docker image bundles it same-origin
+bash scripts/build-web-pwa.sh
 docker compose -f docker/compose.yaml up -d --build
 ```
 
@@ -63,8 +64,8 @@ docker compose -f docker/compose.yaml up -d --build
 
 The capability matrix is generated from what is actually installed and actually tested:
 
-- **44 real-file conversion cases pass** on Linux x86_64 (`docs/test-report.md`)
-- 17 Rust unit tests, C-ABI smoke tests, Flutter widget tests, 7 HTTP API smoke checks
+- **47 real-file conversion cases pass** on Linux x86_64 (`docs/test-report.md`)
+- 18 Rust unit tests, C-ABI smoke tests, Flutter widget tests, 7 HTTP API smoke checks
 - Unavailable operations are **listed with a reason** in `formatferry ops` and greyed out in the UI —
   they are never faked, and progress is always reported by the engine, never simulated
 - PDF→Word currently produces a **page-image DOCX** (layout preserved, text not editable); the limit is
@@ -75,7 +76,7 @@ The capability matrix is generated from what is actually installed and actually 
 | Platform | Build status in this repo |
 |---|---|
 | Linux x86_64 | built and run (`dist/`) |
-| Web / PWA | `flutter build web` verified; needs a server for conversion |
+| Web / PWA | `flutter build web` verified; needs a backend for conversion; the Docker image bundles frontend + backend same-origin |
 | Windows / macOS / Android / iOS | project + native-library loading code complete, built by GitHub Actions on the matching runners |
 
 Installers for the closed platforms require their SDKs and signing material; the repository ships the

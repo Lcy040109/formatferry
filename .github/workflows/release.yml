@@ -164,12 +164,69 @@ jobs:
           name: formatferry-web
           path: formatferry-web.tar.gz
 
+  # 自包含网页回退包：本机后端 + PWA 静态产物 + 启动脚本（Phase 1）。
+  # 不连远程服务器；外部 CLI 缺失时界面如实标注，不假装成功。
+  selfhost:
+    name: selfhost / web fallback package
+    needs: gate
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            name: linux-x86_64
+          - os: windows-latest
+            name: windows-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: Linux 自包含包
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          cargo build --release -p formatferry-server
+          cd ui && flutter pub get && flutter build web --release --pwa-strategy=offline-first
+          cd .. && bash scripts/package-selfhost.sh linux
+      - name: Windows 自包含包
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          cargo build --release -p formatferry-server
+          cd ui; flutter pub get; flutter build web --release --pwa-strategy=offline-first
+          cd ..
+          bash scripts/package-selfhost.sh windows
+          Compress-Archive -Path dist/selfhost/formatferry-web-selfhost -DestinationPath formatferry-web-selfhost-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formatferry-selfhost-${{ matrix.name }}
+          path: |
+            formatferry-web-selfhost-*.tar.gz
+            formatferry-web-selfhost-*.zip
+
   docker:
     name: docker / ghcr multi-arch
     needs: gate
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: 构建并打包 PWA 到 docker/pwa
+        run: |
+          cd ui && flutter pub get
+          flutter build web --release --pwa-strategy=offline-first
+          cd ..
+          rm -rf docker/pwa/*
+          cp -r ui/build/web/. docker/pwa/
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
@@ -197,7 +254,7 @@ jobs:
           cache-to: type=gha,mode=max
 
   publish:
-    needs: [gate, artifacts, web, docker, android]
+    needs: [gate, artifacts, web, docker, android, selfhost]
     # artifacts 是 matrix，macOS 条目默认被 if 跳过；needs 里出现被跳过的 job 时本 job 默认也会跳过，
     # 因此显式放开，只要求 gate 真的通过、且本次运行没有被取消。
     if: ${{ !cancelled() && needs.gate.result == 'success' }}

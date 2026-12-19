@@ -143,6 +143,8 @@ cd ui && flutter build web --release     # build/web
 - 已包含 `manifest.json`、maskable 图标、离线首屏、安装提示所需的 meta。
 - 浏览器不能跑本地引擎，页面会引导到“局域网 / 自托管”。设置里填 `http://<host>:8787` 与 token。
 - 用服务端同源托管最省事（`FORMATFERRY_PWA_DIR` 指向 `build/web`），也可放到任意静态托管 + CORS（服务端已开）。
+- 自包含回退包由 `scripts/package-selfhost.sh` 组装：`bin/formatferry-server(.exe)` + `pwa/` + `start.sh`/`start.cmd`，
+  默认监听 `127.0.0.1:8787`，不连远程；详见 `packaging/web-selfhost/README.md` 与 `docs/web-standalone.md`。
 
 ---
 

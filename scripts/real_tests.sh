@@ -103,6 +103,21 @@ TEXT_PDF=$(find "$OUT/doc.text_to_pdf" -name '*.pdf' | head -1)
 run pdf.to_text txt --op pdf.to_text --in "$TEXT_PDF"
 run pdf.extract_images jpg --op pdf.extract_images --in "$FIRST_PDF"
 run pdf.decrypt pdf --op pdf.decrypt --in "$FIRST_PDF" --param password=
+run pdf.encrypt pdf --op pdf.encrypt --in "$FIRST_PDF" --param password=test123
+ENC_PDF=$(find "$OUT/pdf.encrypt" -name '*.pdf' | head -1)
+run pdf.decrypt pdf --op pdf.decrypt --in "$ENC_PDF" --param password=test123
+run doc.pdf_to_pptx pptx --op doc.pdf_to_pptx --in "$FIRST_PDF" --param dpi=120
+PPTX=$(find "$OUT/doc.pdf_to_pptx" -name '*.pptx' | head -1)
+python3 - "$PPTX" <<'PPTXCHECK'
+import sys, zipfile
+z = zipfile.ZipFile(sys.argv[1])
+assert z.testzip() is None, "pptx zip corrupt"
+names = set(z.namelist())
+for n in ["[Content_Types].xml", "ppt/presentation.xml", "ppt/slideMasters/slideMaster1.xml", "ppt/slideLayouts/slideLayout1.xml"]:
+    assert n in names, f"missing {n}"
+assert any(n.startswith("ppt/slides/slide") and n.endswith(".xml") for n in names)
+assert any(n.startswith("ppt/media/") for n in names)
+PPTXCHECK
 
 echo "== 音视频 =="
 run media.video.convert mkv --op media.video.convert --in "$FIX/clip-a.mp4" --param format=mkv --param codec=h264 --param crf=28 --param preset=fast

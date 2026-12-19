@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -8,7 +9,7 @@ class AppSettings {
     this.accentId = 'ferry',
     this.language = 'zh',
     this.mode = 'local',
-    this.serverUrl = 'http://127.0.0.1:8787',
+    this.serverUrl = '',
     this.serverToken = '',
     this.languageFollowsSystem = true,
   });
@@ -23,6 +24,10 @@ class AppSettings {
 
   bool get chinese => language == 'zh';
 
+  /// 服务地址留空表示“同源”：网页由哪个站点提供，就请求那个站点的后端，
+  /// 公开托管时无需手动填写地址。
+  bool get usesSameOrigin => serverUrl.trim().isEmpty;
+
   static const _kTheme = 'theme_mode';
   static const _kAccent = 'accent_id';
   static const _kLang = 'language';
@@ -34,6 +39,11 @@ class AppSettings {
   static Future<AppSettings> load() async {
     final prefs = await SharedPreferences.getInstance();
     final systemLocale = WidgetsBinding.instance.platformDispatcher.locale;
+    // 旧版本网页默认把后端指到访客本机 127.0.0.1；公开托管时该地址必然连不上，
+    // 这里把它迁移为空（同源），不再沿用本机回环地址。
+    final savedUrl = prefs.getString(_kUrl);
+    final migratedUrl =
+        kIsWeb && savedUrl == 'http://127.0.0.1:8787' ? '' : savedUrl;
     final settings = AppSettings(
       themeMode: switch (prefs.getString(_kTheme)) {
         'light' => ThemeMode.light,
@@ -45,7 +55,7 @@ class AppSettings {
       language: prefs.getString(_kLang) ??
           (systemLocale.languageCode == 'en' ? 'en' : 'zh'),
       mode: prefs.getString(_kMode) ?? 'local',
-      serverUrl: prefs.getString(_kUrl) ?? 'http://127.0.0.1:8787',
+      serverUrl: migratedUrl ?? (kIsWeb ? '' : 'http://127.0.0.1:8787'),
       serverToken: prefs.getString(_kToken) ?? '',
       languageFollowsSystem: prefs.getBool(_kLangAuto) ?? true,
     );

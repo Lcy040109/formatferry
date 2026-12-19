@@ -148,8 +148,8 @@ class AppState extends ChangeNotifier {
       // 换成“该做什么”的说明，同时把地址带上方便排查。
       _capabilityError = backend.kind == 'local'
           ? '本地引擎暂时不可用：${LocalEngine.loadError ?? e}'
-          : '连不上转换服务 ${settings.serverUrl}。请确认服务已启动、地址和 token 正确，'
-              '或回到本地离线模式。';
+          : '连不上转换服务 ${backend.targetDescription}。请确认服务已启动、地址和 token 正确，'
+              '${kIsWeb ? '或刷新页面重试。' : '或回到本地离线模式。'}';
       _capabilities = null;
     }
     _loadingCapabilities = false;

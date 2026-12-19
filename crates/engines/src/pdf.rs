@@ -15,7 +15,9 @@ use formatferry_core::model::*;
 use formatferry_core::registry::{Engine, ExecContext, PlannedOp};
 use formatferry_core::util::{self, RunOptions};
 use lopdf::content::{Content, Operation};
-use lopdf::{dictionary, Document, Object, ObjectId, Stream};
+use lopdf::{
+    dictionary, Document, EncryptionState, EncryptionVersion, Object, ObjectId, Permissions, Stream,
+};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -266,6 +268,22 @@ impl Engine for LopdfEngine {
                 "仅用于你拥有权限的文档：需要提供正确密码，解密后输出无密码副本。",
                 "Only for documents you are authorised to open: requires the correct password and writes an unlocked copy.",
             ),
+            note(
+                op(
+                    "pdf.encrypt",
+                    "PDF 加密（设置密码）",
+                    "Encrypt PDF",
+                    1,
+                    1,
+                    "pdf",
+                    vec![
+                        ParamSpec::text("password", "打开密码", "Open password", "", 128),
+                        ParamSpec::text("owner_password", "权限密码（可选）", "Owner password (optional)", "", 128),
+                    ],
+                ),
+                "采用标准 RC4-128 口令加密（PDF 1.4 兼容主流阅读器）；AES-256 加密暂未提供。请妥善保管密码，丢失后无法找回。",
+                "Uses standard RC4-128 password encryption (PDF 1.4, readable by mainstream viewers); AES-256 is not available yet. Keep the password safe — it cannot be recovered if lost.",
+            ),
         ]
     }
 
@@ -288,19 +306,7 @@ impl Engine for LopdfEngine {
     }
 
     fn planned(&self) -> Vec<PlannedOp> {
-        vec![PlannedOp {
-            info: op(
-                "pdf.encrypt",
-                "PDF 加密（设置密码）",
-                "Encrypt PDF",
-                1,
-                1,
-                "pdf",
-                vec![],
-            ),
-            note_zh: "lopdf 只提供解密，写入 AES-256 需要自实现安全处理器，未完成前不提供半成品。".into(),
-            note_en: "lopdf only implements decryption; writing AES-256 requires a security handler that is not implemented yet.".into(),
-        }]
+        vec![]
     }
 
     fn run(&self, ctx: &ExecContext, job: &Job) -> Result<Vec<PathBuf>, EngineError> {
@@ -316,6 +322,7 @@ impl Engine for LopdfEngine {
             "pdf.to_text" => self.to_text(ctx, job),
             "pdf.extract_images" => self.extract_images(ctx, job),
             "pdf.decrypt" => self.decrypt(ctx, job),
+            "pdf.encrypt" => self.encrypt(ctx, job),
             other => Err(EngineError::unsupported(format!(
                 "pdf engine has no op {other}"
             ))),
@@ -993,17 +1000,72 @@ impl LopdfEngine {
 
     fn decrypt(&self, ctx: &ExecContext, job: &Job) -> Result<Vec<PathBuf>, EngineError> {
         let password = job.param_str("password").unwrap_or_default();
-        let mut doc = load(&job.inputs[0])?;
-        if doc.is_encrypted() {
-            doc.decrypt(password.as_str())
-                .map_err(|e| EngineError::invalid_input(format!("decryption failed: {e}")))?;
-            doc.trailer.remove(b"Encrypt");
-            doc.trailer.remove(b"ID");
+        let encrypted = load(&job.inputs[0])?.is_encrypted();
+        let mut doc = if encrypted {
+            if password.trim().is_empty() {
+                return Err(EngineError::invalid_input("加密 PDF 需要提供打开密码"));
+            }
+            // 必须在加载阶段就把密码交给 lopdf：否则加密 PDF 的对象不会被解析进对象表，
+            // 事后再解密只能得到空壳文件。加载成功即代表密码正确、内容已解密。
+            Document::load_with_password(&job.inputs[0], password.trim()).map_err(|e| {
+                EngineError::invalid_input(format!("无法打开 PDF（密码错误或文件损坏）: {e}"))
+            })?
         } else {
             ctx.note("document is not encrypted; writing a normalised copy");
+            load(&job.inputs[0])?
+        };
+        doc.trailer.remove(b"Encrypt");
+        doc.trailer.remove(b"ID");
+        if let Some(encrypt_ref) = doc
+            .trailer
+            .get(b"Encrypt")
+            .ok()
+            .and_then(|o| o.as_reference().ok())
+        {
+            doc.objects.remove(&encrypt_ref);
         }
         let out = common::out_path(ctx, job, "unlocked", "pdf")?;
         save(&mut doc, &out)?;
+        Ok(vec![out])
+    }
+
+    fn encrypt(&self, ctx: &ExecContext, job: &Job) -> Result<Vec<PathBuf>, EngineError> {
+        let password = common::require_param_str(job, "password")?;
+        let owner = job
+            .param_str("owner_password")
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or_else(|| password.clone());
+        let mut doc = load(&job.inputs[0])?;
+        // 加密密钥派生依赖 trailer 的 /ID；部分由其它工具生成的 PDF 没有该条目，
+        // 这里补一个 16 字节文件标识，否则 lopdf 会报 MissingFileID。
+        if doc.trailer.get(b"ID").is_err() {
+            let now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0);
+            let id = now.to_le_bytes().to_vec();
+            doc.trailer.set(
+                b"ID",
+                Object::Array(vec![
+                    Object::string_literal(id.clone()),
+                    Object::string_literal(id),
+                ]),
+            );
+        }
+        let version = EncryptionVersion::V2 {
+            document: &doc,
+            owner_password: owner.trim(),
+            user_password: password.trim(),
+            key_length: 128,
+            permissions: Permissions::all(),
+        };
+        let state = EncryptionState::try_from(version)
+            .map_err(|e| EngineError::internal(format!("encryption setup failed: {e}")))?;
+        doc.encrypt(&state)
+            .map_err(|e| EngineError::internal(format!("encryption failed: {e}")))?;
+        let out = common::out_path(ctx, job, "encrypted", "pdf")?;
+        save(&mut doc, &out)?;
+        ctx.report(100, "PDF written with password");
         Ok(vec![out])
     }
 }
