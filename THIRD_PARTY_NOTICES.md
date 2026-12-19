@@ -31,5 +31,6 @@
 
 ## 素材
 
-仓库中所有图标、Logo、社交封面均由本项目脚本 `assets/branding/generate_branding.py` 生成，
-不含任何第三方图标库素材。
+仓库中所有图标、Logo、社交封面都由本项目脚本 `assets/branding/generate_icons.py`
+从正式品牌 Logo（`assets/branding/logo-original.png`）派生，不含任何第三方图标库素材。
+脚本使用的 potrace（矢量描边）与 Pillow（位图处理）均为开源库，见上方列表。

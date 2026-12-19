@@ -10,8 +10,8 @@
 |---|---|---|
 | Cargo workspace（core / engines / ffi / server / cli） | ✅ | `cargo build --workspace --release` |
 | `Engine` trait + 注册表 + 能力矩阵（45 操作） | ✅ | `formatferry probe --json` → `docs/capabilities.md` |
-| 原创品牌资源（SVG/PNG/ICO/ICNS/自适应/托盘/社交封面） | ✅ | `assets/branding`、`assets/logo`、`assets/icons`（84 个文件，脚本可重建） |
-| 设计 token + 折纸帆船 Logo（Dart 矢量绘制，无位图依赖） | ✅ | `ui/lib/design/tokens.dart`、`ui/lib/design/logo.dart` |
+| 正式品牌资源（SVG/PNG/ICO/ICNS/自适应/托盘/社交封面） | ✅ | `assets/branding`、`assets/logo`、`assets/icons`（脚本可重建，规范见 `assets/branding/brand-guidelines.md`） |
+| 设计 token + 官方 Logo（位图/矢量均由单一源图派生） | ✅ | `ui/lib/design/tokens.dart`、`ui/lib/design/logo.dart` |
 | 六端 Flutter 工程（android/ios/windows/macos/linux/web） | ✅ | `flutter analyze` 无 warning，6 个 widget/引擎测试通过 |
 | C ABI（`ff_run` / `ff_cancel` / `ff_capabilities` / `ff_history`） | ✅ | `python3 scripts/ffi_smoke.py target/release/libformatferry.so` |
 | 安全守卫（魔数、伪装、路径穿越、压缩炸弹、可执行文件） | ✅ | 6 个安全用例全部按预期拒绝，见 `docs/security.md` |

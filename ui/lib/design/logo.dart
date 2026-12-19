@@ -2,149 +2,97 @@ import 'package:flutter/material.dart';
 
 import 'tokens.dart';
 
-/// 品牌标记：折纸帆船。
+/// 品牌标记：官方 FormatFerry / 格舟 Logo。
 ///
-/// 三块几何：两张错落的帆（主帆 = 品牌蓝，前帆 = 青碧）、一条船身，
-/// 船身下方一对反向箭头表示“双向转换”；主帆顶端留一个折角，暗示“文件折角”。
-/// 全部用 CustomPainter 矢量绘制，任意尺寸清晰，不依赖位图。
+/// 图形本身来自正式品牌资产 assets/branding/logo-original.png，仓库内所有位图与
+/// 矢量都由 `assets/branding/generate_icons.py` 从这一张图派生，界面里不会出现
+/// “第二套几何”。这里只做等比缩放显示：不重绘、不改配色、不加装饰。
 class FormatFerryLogo extends StatelessWidget {
   const FormatFerryLogo({
     super.key,
     this.size = 40,
-    this.color,
-    this.secondary,
     this.mono = false,
+    this.color,
   });
 
   final double size;
 
-  /// 主帆颜色；默认取主题主色（品牌蓝）。
+  /// 单色模式：使用纯色图案（深色底、水印、托盘等场景）。
+  final bool mono;
+
+  /// 单色模式下的图案颜色；为空时使用白色图案。
   final Color? color;
 
-  /// 前帆颜色；默认 Mint Teal。
-  final Color? secondary;
-
-  /// 单色模式：所有形状统一用 [color]，用于托盘/水印等场景。
-  final bool mono;
+  static const _coloredAsset = 'assets/branding/logo-1024.png';
+  static const _monoLightAsset = 'assets/branding/logo-mono-1024.png';
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final primary = color ?? scheme.primary;
-    final accent = secondary ??
-        (mono ? primary : FormatFerryTokens.teal);
-    return SizedBox(
+    Widget image = Image.asset(
+      mono ? _monoLightAsset : _coloredAsset,
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: _LogoPainter(primary, accent, mono),
-      ),
+      filterQuality: FilterQuality.high,
+      isAntiAlias: true,
+      semanticLabel: '格舟 FormatFerry',
     );
+    if (mono && color != null) {
+      image = ColorFiltered(
+        colorFilter: ColorFilter.mode(color!, BlendMode.srcIn),
+        child: image,
+      );
+    }
+    return SizedBox(width: size, height: size, child: image);
   }
 }
 
-class _LogoPainter extends CustomPainter {
-  _LogoPainter(this.primary, this.secondary, this.mono);
+/// 启动页/加载态：官方 Logo + 不确定进度条。
+///
+/// 只表达“界面与引擎正在加载”，不显示任何伪造的百分比。
+class FormatFerrySplash extends StatelessWidget {
+  const FormatFerrySplash({super.key, this.message = '正在加载…'});
 
-  final Color primary;
-  final Color secondary;
-  final bool mono;
+  final String message;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final s = size.width;
-    final fill = Paint()..style = PaintingStyle.fill;
-
-    Path poly(List<List<double>> pts) {
-      final path = Path()..moveTo(pts.first[0] * s, pts.first[1] * s);
-      for (final p in pts.skip(1)) {
-        path.lineTo(p[0] * s, p[1] * s);
-      }
-      return path..close();
-    }
-
-    // 主帆：一张带折角的“文件页”，立在船上
-    fill.color = primary;
-    canvas.drawPath(
-      poly([
-        [0.105, 0.095],
-        [0.325, 0.095],
-        [0.455, 0.225],
-        [0.455, 0.575],
-        [0.105, 0.575],
-      ]),
-      fill,
-    );
-
-    // 折角：文件右上角折下去的一小块
-    fill.color = mono
-        ? primary
-        : Color.alphaBlend(Colors.white.withValues(alpha: 0.34), primary);
-    canvas.drawPath(
-      poly([
-        [0.325, 0.095],
-        [0.455, 0.225],
-        [0.325, 0.225],
-      ]),
-      fill,
-    );
-
-    // 前帆（右侧三角）
-    fill.color = secondary;
-    canvas.drawPath(
-      poly([
-        [0.525, 0.195],
-        [0.525, 0.575],
-        [0.870, 0.575],
-      ]),
-      fill,
-    );
-
-    // 船身
-    fill.color = mono ? primary : FormatFerryTokens.midnight;
-    canvas.drawPath(
-      poly([
-        [0.065, 0.635],
-        [0.935, 0.635],
-        [0.810, 0.780],
-        [0.190, 0.780],
-      ]),
-      fill,
-    );
-
-    // 双向转换箭头：左右各一支，中间留白
-    fill.color = secondary;
-    canvas.drawPath(
-      poly([
-        [0.100, 0.870],
-        [0.250, 0.805],
-        [0.250, 0.840],
-        [0.400, 0.840],
-        [0.400, 0.900],
-        [0.250, 0.900],
-        [0.250, 0.935],
-      ]),
-      fill,
-    );
-    canvas.drawPath(
-      poly([
-        [0.900, 0.870],
-        [0.750, 0.805],
-        [0.750, 0.840],
-        [0.600, 0.840],
-        [0.600, 0.900],
-        [0.750, 0.900],
-        [0.750, 0.935],
-      ]),
-      fill,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ColoredBox(
+      color: theme.colorScheme.surface,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const FormatFerryLogo(size: 88),
+            const SizedBox(height: 18),
+            Text(
+              'FormatFerry',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.4,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              message,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: 132,
+              height: 3,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: const LinearProgressIndicator(minHeight: 3),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
-
-  @override
-  bool shouldRepaint(covariant _LogoPainter old) =>
-      old.primary != primary ||
-      old.secondary != secondary ||
-      old.mono != mono;
 }
 
 class BrandLockup extends StatelessWidget {
@@ -165,7 +113,7 @@ class BrandLockup extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        FormatFerryLogo(size: size, color: theme.colorScheme.primary),
+        FormatFerryLogo(size: size),
         const SizedBox(width: 10),
         Column(
           mainAxisSize: MainAxisSize.min,

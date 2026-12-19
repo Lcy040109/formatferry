@@ -8,10 +8,12 @@
 许可证定为 GPL-3.0-or-later，全部代码、资源、文档统一到 `formatferry`。
 
 ### 品牌
-- 原创 Logo：折纸帆船（带折角的文件页主帆 + 三角前帆 + 船身 + 双向转换箭头的几何抽象）。
-- 全套资源由 `assets/branding/generate_branding.py` 生成：SVG（主/反白/深色/单色/横竖 lockup）、1024 主图标、
-  Android 自适应前后景/单色、iOS AppIcon（13 尺寸）、Windows ICO、macOS ICNS、Linux 8 档、Web favicon 与
-  PWA 192/512 + maskable、托盘图标、10 个功能模块线性图标、社交预览封面、README 横幅。
+- 正式 Logo：蓝→青绿渐变圆角徽记（三角前帆 + 带折角的主帆 + 梯形船身 + 双向圆弧箭头），
+  以 `assets/branding/logo-original.png` 为唯一图形源。
+- 全套资源由 `assets/branding/generate_icons.py` 从源图派生：彩版/深色/浅色/单色 SVG（potrace 矢量重描）、
+  1024 PNG、透明多尺寸、Android 自适应前后景与单色、iOS AppIcon（18 条目）、Windows ICO、macOS ICNS、
+  Linux 8 档、Web favicon 与 PWA 192/512 + maskable、浅/深/模板托盘图标、社交预览封面、README 横幅。
+- 视觉规范见 `assets/branding/brand-guidelines.md`；脚本同时把图标分发到各平台工程目录。
 - 设计 token 重写为品牌四色（#5267FF / #17C6B1 / #111B31 / #F4F6FA），默认强调色改为渡轮蓝。
 - 桌面/移动/Web 启动页、manifest、窗口标题、安装包元信息全部换新。
 

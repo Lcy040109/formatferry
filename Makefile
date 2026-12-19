@@ -64,7 +64,8 @@ package-web:
 	bash scripts/package.sh web
 
 branding:
-	python3 assets/branding/generate_branding.py
+	python3 assets/branding/generate_icons.py
+	python3 scripts/verify_icons.py
 
 licenses:
 	python3 scripts/gen_licenses.py
