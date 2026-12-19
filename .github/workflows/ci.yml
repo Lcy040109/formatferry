@@ -338,6 +338,9 @@ jobs:
   checksums:
     name: release / sha256
     needs: [windows, macos, android, web, flutter]
+    # macos 默认被变量开关跳过，而 needs 里只要有一个 job 被跳过，本 job 也会被跳过，
+    # 所以这里显式用 !cancelled() 让它照样汇总现有产物。
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/download-artifact@v4
