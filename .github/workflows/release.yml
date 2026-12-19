@@ -142,9 +142,11 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+      # 同 ci.yml：只取发布产物，避免把 docker buildx 的 gha 缓存层当成 Release 附件下载。
       - uses: actions/download-artifact@v4
         with:
           path: dist
+          pattern: formatferry-*
           merge-multiple: true
       - name: SHA256
         run: |

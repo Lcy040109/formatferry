@@ -343,9 +343,14 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-22.04
     steps:
+      # 只取本项目的发布产物。不加 pattern 会把 docker buildx 的 gha 缓存层
+      # （artifact 名形如 Lcy040109~formatferry~xxxx.dockerbuild，几个 GB）一起拉下来，
+      # 之前就是这个下载重试失败导致 job 挂掉。
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
+          pattern: formatferry-*
+          merge-multiple: true
       - name: 生成 SHA256SUMS
         run: |
           cd artifacts
