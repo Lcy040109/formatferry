@@ -207,6 +207,7 @@ jobs:
           name: formatferry-selfhost-${{ matrix.name }}
           path: |
             formatferry-web-selfhost-*.tar.gz
+            dist/formatferry-web-selfhost-*.tar.gz
             formatferry-web-selfhost-*.zip
 
   docker:
