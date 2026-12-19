@@ -94,6 +94,58 @@ jobs:
           name: formatferry-${{ matrix.name }}
           path: formatferry-${{ matrix.name }}.*
 
+  # ── Android：通用 APK（可直接侧载安装）+ AAB（上架用）──────────────
+  # 说明：未配置签名密钥时 Flutter 会用 debug keystore 签名，能正常安装、不能上架；
+  # 需要正式签名时在仓库 Secrets 里配置 ANDROID_KEYSTORE_BASE64 / ANDROID_KEY_PROPERTIES
+  # 并按 docs/platforms.md 的说明接线（当前 CI 不做这一步）。
+  android:
+    name: android / apk + aab
+    needs: gate
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - uses: Swatinem/rust-cache@v2
+      - name: 安装 cargo-ndk 与 NDK
+        run: |
+          cargo install cargo-ndk --locked
+          yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "ndk;27.0.12077973" > /dev/null || true
+          echo "ANDROID_NDK_HOME=$(ls -d ${ANDROID_HOME}/ndk/* | head -1)" >> $GITHUB_ENV
+      - name: 编译 Android 原生库（arm64 / armv7 / x86_64）
+        run: |
+          cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 \
+            -o ui/android/app/src/main/jniLibs build --release -p formatferry-ffi
+      - name: 构建通用 APK 与 AAB
+        run: |
+          cd ui
+          flutter pub get
+          flutter build apk --release
+          flutter build appbundle --release
+      - name: 规范产物文件名
+        run: |
+          cp ui/build/app/outputs/flutter-apk/app-release.apk \
+             "formatferry-android-universal-${GITHUB_REF_NAME}.apk"
+          cp ui/build/app/outputs/bundle/release/app-release.aab \
+             "formatferry-android-${GITHUB_REF_NAME}.aab"
+          ls -l formatferry-android-*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formatferry-android
+          path: |
+            formatferry-android-universal-*.apk
+            formatferry-android-*.aab
+
   web:
     needs: gate
     runs-on: ubuntu-22.04
@@ -145,7 +197,7 @@ jobs:
           cache-to: type=gha,mode=max
 
   publish:
-    needs: [gate, artifacts, web, docker]
+    needs: [gate, artifacts, web, docker, android]
     # artifacts 是 matrix，macOS 条目默认被 if 跳过；needs 里出现被跳过的 job 时本 job 默认也会跳过，
     # 因此显式放开，只要求 gate 真的通过、且本次运行没有被取消。
     if: ${{ !cancelled() && needs.gate.result == 'success' }}

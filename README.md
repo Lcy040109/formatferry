@@ -205,15 +205,24 @@ bash scripts/api_smoke.sh                    # HTTP 接口真实调用
 
 ## 各平台说明（重要）
 
-| 平台 | 状态 | 说明 |
+| 平台 | 状态 | 可直接下载的产物 |
 |---|---|---|
-| Linux x86_64 | ✅ 已在本仓库实际构建 + 运行 | 已产出 `dist/formatferry-0.1.0-linux-x86_64.tar.gz` |
-| Web / PWA | ✅ 已实际 `flutter build web` | 无本地引擎，需连服务端；支持安装为 PWA |
-| Windows / macOS / Android / iOS | 🟡 工程与代码已就绪，未在本环境出包 | 需要对应 SDK / 签名环境；原生库需按平台用 `cargo build --target` 编译 |
+| Linux x86_64 | ✅ CI 实际构建 + Release 资产 | `formatferry-linux-x86_64.tar.gz` |
+| Windows x64 | ✅ CI 实际构建 + Release 资产 | `formatferry-windows-x64.zip`（解压即用） |
+| Android | ✅ CI 实际构建 + Release 资产 | `formatferry-android-universal-<版本>.apk`（通用包，直接侧载安装）、`formatferry-android-<版本>.aab`（上架用） |
+| Web / PWA | ✅ 已实际 `flutter build web` | `formatferry-web.tar.gz`；在线版走 GitHub Pages |
+| macOS / iOS | 🟡 工程就绪，等 Apple 构建环境 | 需要 macOS runner 与签名证书，见 `docs/platforms.md` |
 
-当前开发机是 Ubuntu 云主机，没有 Xcode / MSVC / Android SDK / iOS 签名，因此这四个平台的安装包
-不能在这里凭空生成。仓库里已包含完整的平台目录、权限声明、原生库加载逻辑与构建脚本，
-在对应平台上执行 `scripts/build_all.sh` 即可（详见 `docs/platforms.md`）。
+**Android 安装说明**：到 [Releases](https://github.com/Lcy040109/formatferry/releases) 下载
+`formatferry-android-universal-*.apk`，手机允许「安装未知来源应用」后直接安装即可。
+包内三套原生库（arm64-v8a / armeabi-v7a / x86_64）都已编入，覆盖绝大多数手机与模拟器。
+
+**Android 分发限制（如实说明）**：CI 没有配置自定义 keystore，APK 使用 Flutter 默认 debug 签名，
+可以安装、可以侧载，但**不能直接上架** Google Play 或国内应用商店；正式签名需在仓库 Secrets 配置
+keystore 后在 `ui/android/app/build.gradle.kts` 接线。iOS 同理，没有签名证书就出不了可安装的 IPA。
+
+当前开发机是 Ubuntu 云主机，没有 Xcode / MSVC / 签名环境，因此 Apple 两端与正式签名的安装包
+不能在这里凭空生成；其余平台的产物全部由 GitHub Actions 真实构建（详见 `docs/platforms.md`）。
 
 ---
 

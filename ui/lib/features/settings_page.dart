@@ -333,7 +333,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     onPressed: () => showLicensePage(
                       context: context,
                       applicationName: 'FormatFerry',
-                      applicationVersion: caps?.version ?? '0.1.0',
+                      applicationVersion: caps?.version ?? '0.1.1',
                       applicationLegalese:
                           'Offline-first converter · MIT licensed third-party components',
                     ),
