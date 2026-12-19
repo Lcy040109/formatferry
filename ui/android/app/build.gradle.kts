@@ -6,8 +6,11 @@ plugins {
 
 android {
     namespace = "app.formatferry.formatferry"
-    compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // 固定到 36：desktop_drop / file_picker 等插件的 AAR 元数据要求 compileSdk >= 34，
+    // 而 flutter.compileSdkVersion 在部分 Flutter 版本上仍是 33，导致 CI 直接构建失败。
+    compileSdk = 36
+    // 与 CI / 文档里 cargo-ndk 使用的 NDK 保持一致，避免 Gradle 去下载另一个版本
+    ndkVersion = "27.0.12077973"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -20,7 +23,7 @@ android {
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = 36
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
         // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`

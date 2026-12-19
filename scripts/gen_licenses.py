@@ -34,7 +34,7 @@ for pid in used:
 rows.sort()
 lines = ['# 第三方依赖许可证清单（Rust 侧，自动生成）\n',
          f'共 {len(rows)} 个 crate（`formatferry-core` 的完整依赖闭包，含传递依赖）。\n',
-         '> 许可证来自每个包自身的 `license` 字段（SPDX）；本项目自身代码为 MIT，不改变任何依赖的原有许可证。\n',
+         '> 许可证来自每个包自身的 `license` 字段（SPDX）；本项目自身代码为 GPL-3.0-or-later，不改变任何依赖的原有许可证。\n',
          '| crate | 版本 | 许可证 | 主页 |', '|---|---|---|---|']
 lines += [f'| `{n}` | {v} | {l} | {u} |' for n, v, l, u in rows]
 rust_md = '\n'.join(lines) + '\n'
@@ -67,12 +67,21 @@ lines += [f'| `{n}` | {v} | {l} |' for n, v, l in dart]
 dart_md = '\n'.join(lines) + '\n'
 if '--check' in sys.argv:
     stale = []
-    for path, fresh in (('docs/licenses-rust.md', rust_md), ('docs/licenses-dart.md', dart_md)):
+    for path, fresh in (('docs/licenses-rust.md', rust_md),):
         try:
             if open(path, encoding='utf-8').read() != fresh:
                 stale.append(path)
         except FileNotFoundError:
             stale.append(path)
+    # Dart 侧的“许可证”列依赖本机 PUB_CACHE 里的 LICENSE 文本，CI 审计机不装 Flutter，
+    # 因此这里只严格比对依赖集合（名字+版本），许可证列不参与比较，避免假失败。
+    try:
+        have = set(re.findall(r'\| `([^`]+)` \| ([^ |]+) \|', open('docs/licenses-dart.md', encoding='utf-8').read()))
+        want = {(n, v) for n, v, _ in dart}
+        if have != want:
+            stale.append('docs/licenses-dart.md（依赖集合或版本不一致）')
+    except FileNotFoundError:
+        stale.append('docs/licenses-dart.md')
     if stale:
         print('许可证清单已过期: ' + ', '.join(stale))
         sys.exit(1)
