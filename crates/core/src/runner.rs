@@ -106,8 +106,8 @@ pub fn execute(registry: &Registry, job: &mut Job, opts: &ExecuteOptions) -> Job
     job.outputs.clear();
 
     // 统一成绝对路径：引擎会把工作目录切到 .formatferry-work，相对路径会被解析错位。
-    if let Ok(dir) = std::fs::create_dir_all(&job.output_dir)
-        .and_then(|_| job.output_dir.canonicalize())
+    if let Ok(dir) =
+        std::fs::create_dir_all(&job.output_dir).and_then(|_| job.output_dir.canonicalize())
     {
         job.output_dir = dir;
     }
@@ -160,9 +160,9 @@ fn run_inner(
     job: &mut Job,
     opts: &ExecuteOptions,
 ) -> Result<Vec<PathBuf>, EngineError> {
-    let op = registry.operation(&job.op).ok_or_else(|| {
-        EngineError::unsupported(format!("unknown operation id: {}", job.op))
-    })?;
+    let op = registry
+        .operation(&job.op)
+        .ok_or_else(|| EngineError::unsupported(format!("unknown operation id: {}", job.op)))?;
     match registry.availability(&job.op) {
         Some(a) if a.is_available() => {}
         Some(other) => {
@@ -191,10 +191,7 @@ fn run_inner(
         let info = guard::validate_input(input, opts.limits.max_input_bytes)
             .map_err(|e| EngineError::invalid_input(e.to_string()))?;
         if !op.input_exts.is_empty() {
-            let ext_ok = op
-                .input_exts
-                .iter()
-                .any(|e| e == &info.ext || e == "*");
+            let ext_ok = op.input_exts.iter().any(|e| e == &info.ext || e == "*");
             if !ext_ok {
                 return Err(EngineError::invalid_input(format!(
                     "{} does not accept .{} input (accepted: {})",

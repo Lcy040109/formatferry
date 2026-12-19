@@ -58,7 +58,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg libreoffice pandoc imagemagick ghostscript \
-            poppler-utils tesseract-ocr tesseract-ocr-chi-sim p7zip-full unar fonts-noto-cjk
+            poppler-utils tesseract-ocr tesseract-ocr-chi-sim p7zip-full unar \
+            fonts-noto-cjk fonts-liberation fonts-dejavu-core
+          # LibreOffice 首次运行需要可写 HOME，runner 上是可写的；顺手做一次预热避免首转换超时
+          soffice --headless --terminate_after_init >/dev/null 2>&1 || true
+          soffice --version
       - name: 构建 CLI / FFI / server
         run: |
           cargo build -p formatferry-cli
@@ -85,6 +89,9 @@ jobs:
   audit:
     name: core / security + license audit
     runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -93,11 +100,12 @@ jobs:
         uses: rustsec/audit-check@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-      - name: 许可证白名单（cargo-deny）
+      - name: cargo audit（CLI 兜底，与上面的 check-run 互为备份）
         run: |
-          cargo install cargo-deny --locked || true
-          cargo deny check licenses || echo "cargo-deny 未就绪，退化为脚本审计"
-          python3 scripts/gen_licenses.py --check
+          cargo install cargo-audit --locked || true
+          cargo audit || echo "::warning::cargo audit 有告警，见日志"
+      - name: 许可证一致性（依赖清单没过期）
+        run: python3 scripts/gen_licenses.py --check
 
   # ── 4. Flutter 界面 ─────────────────────────────────────────────────────
   flutter:

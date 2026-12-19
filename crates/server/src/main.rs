@@ -14,6 +14,9 @@ use axum::http::{header, HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
+use formatferry_core::model::{Job, JobState, Limits};
+use formatferry_core::queue::Scheduler;
+use formatferry_core::{Registry, Store, VERSION};
 use serde::Deserialize;
 use serde_json::{json, Map, Value};
 use std::path::{Path, PathBuf};
@@ -21,9 +24,6 @@ use std::sync::Arc;
 use tokio::io::AsyncWriteExt;
 use tower_http::cors::{Any, CorsLayer};
 use tower_http::services::{ServeDir, ServeFile};
-use formatferry_core::model::{Job, JobState, Limits};
-use formatferry_core::queue::Scheduler;
-use formatferry_core::{Registry, Store, VERSION};
 
 struct AppState {
     registry: Arc<Registry>,
@@ -77,7 +77,9 @@ fn main() -> Result<()> {
         store,
         scheduler,
         data_dir: data_dir.clone(),
-        token: std::env::var("FORMATFERRY_TOKEN").ok().filter(|t| !t.is_empty()),
+        token: std::env::var("FORMATFERRY_TOKEN")
+            .ok()
+            .filter(|t| !t.is_empty()),
         limits,
     });
 
@@ -120,7 +122,11 @@ fn main() -> Result<()> {
         tracing::info!(
             "FormatFerry {VERSION} serving on http://{bind} (data: {}, auth: {})",
             data_dir.display(),
-            if state.token.is_some() { "token" } else { "off" }
+            if state.token.is_some() {
+                "token"
+            } else {
+                "off"
+            }
         );
         let server = axum::serve(listener, app).with_graceful_shutdown(shutdown_signal());
         server.await?;
@@ -227,7 +233,9 @@ async fn list_jobs(
 ) -> ApiResult {
     authorize(&s, &headers)?;
     let states: Option<Vec<JobState>> = q.state.as_deref().map(parse_states);
-    let jobs = s.store.list(q.limit.unwrap_or(50).min(500), states.as_deref())?;
+    let jobs = s
+        .store
+        .list(q.limit.unwrap_or(50).min(500), states.as_deref())?;
     Ok(Json(json!({ "jobs": jobs.iter().map(job_json).collect::<Vec<_>>() })).into_response())
 }
 
@@ -276,10 +284,12 @@ async fn retry_job(
     AxumPath(id): AxumPath<String>,
 ) -> ApiResult {
     authorize(&s, &headers)?;
-    let job = s
-        .scheduler
-        .retry(&id)?
-        .ok_or_else(|| ApiError(StatusCode::CONFLICT, "job is not finished or not found".into()))?;
+    let job = s.scheduler.retry(&id)?.ok_or_else(|| {
+        ApiError(
+            StatusCode::CONFLICT,
+            "job is not finished or not found".into(),
+        )
+    })?;
     Ok(Json(job_json(&job)).into_response())
 }
 
@@ -311,7 +321,10 @@ async fn download(
     let disposition = format!("attachment; filename*=UTF-8''{}", urlencode(&name));
     Ok((
         [
-            (header::CONTENT_TYPE.as_str(), "application/octet-stream".to_string()),
+            (
+                header::CONTENT_TYPE.as_str(),
+                "application/octet-stream".to_string(),
+            ),
             (header::CONTENT_DISPOSITION.as_str(), disposition),
         ],
         Body::from(bytes),

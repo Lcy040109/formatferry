@@ -24,10 +24,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
-use serde_json::{json, Map, Value};
 use formatferry_core::model::{Job, JobState, Limits};
 use formatferry_core::registry::{LogSink, ProgressSink};
 use formatferry_core::{runner, ExecuteOptions, Registry, Store, VERSION};
+use serde_json::{json, Map, Value};
 
 type ProgressCb = extern "C" fn(*const c_char, u8, *const c_char);
 
@@ -38,11 +38,7 @@ struct Callbacks {
 static CALLBACKS: OnceLock<Mutex<Callbacks>> = OnceLock::new();
 
 fn callbacks() -> &'static Mutex<Callbacks> {
-    CALLBACKS.get_or_init(|| {
-        Mutex::new(Callbacks {
-            progress: None,
-        })
-    })
+    CALLBACKS.get_or_init(|| Mutex::new(Callbacks { progress: None }))
 }
 
 static REGISTRY: OnceLock<Arc<Registry>> = OnceLock::new();
@@ -213,6 +209,10 @@ pub extern "C" fn ff_clear_history(keep_recent: u32) -> *mut c_char {
 
 /// 删除单条历史记录。
 #[no_mangle]
+/// # Safety
+///
+/// `id` 必须是有效的、以 NUL 结尾的 C 字符串指针（或空指针）；
+/// 调用方负责保证该指针在调用期间有效。
 pub unsafe extern "C" fn ff_delete_job(id: *const c_char) -> i32 {
     if id.is_null() {
         return 2;

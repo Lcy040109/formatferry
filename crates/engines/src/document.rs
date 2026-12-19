@@ -4,12 +4,12 @@
 //! 但文字不可编辑**的 Word：这一点在能力矩阵与验收报告里都会明确标注，绝不说成原生转换。
 
 use crate::common;
-use std::io::Write;
-use std::path::{Path, PathBuf};
 use formatferry_core::error::{EngineError, EngineErrorKind};
 use formatferry_core::model::*;
 use formatferry_core::registry::{Engine, ExecContext, PlannedOp};
 use formatferry_core::util::{self, RunOptions};
+use std::io::Write;
+use std::path::{Path, PathBuf};
 
 const OFFICE_EXTS: &[&str] = &[
     "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "rtf", "txt", "csv",
@@ -109,6 +109,12 @@ impl DocumentEngine {
             return Err(common::tool_failure(&out));
         }
         Ok(())
+    }
+}
+
+impl Default for DocumentEngine {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -406,7 +412,9 @@ impl Engine for DocumentEngine {
                 Ok(vec![out])
             }
             "doc.pdf_to_word" => self.pdf_to_word(ctx, job),
-            other => Err(EngineError::unsupported(format!("document engine has no op {other}"))),
+            other => Err(EngineError::unsupported(format!(
+                "document engine has no op {other}"
+            ))),
         }
     }
 }
@@ -530,16 +538,14 @@ fn write_docx_package(
     let opts = zip::write::SimpleFileOptions::default()
         .compression_method(zip::CompressionMethod::Deflated);
 
-    let content_types = format!(
-        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\
+    let content_types = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\
          <Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\
          <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\
          <Default Extension=\"xml\" ContentType=\"application/xml\"/>\
          <Default Extension=\"png\" ContentType=\"image/png\"/>\
          <Default Extension=\"jpeg\" ContentType=\"image/jpeg\"/>\
          <Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/>\
-         </Types>"
-    );
+         </Types>".to_string();
     zip.start_file("[Content_Types].xml", opts)
         .map_err(|e| EngineError::internal(e.to_string()))?;
     zip.write_all(content_types.as_bytes())?;
@@ -588,7 +594,8 @@ fn write_docx_package(
             .map_err(|e| EngineError::internal(e.to_string()))?;
         zip.write_all(data)?;
     }
-    zip.finish().map_err(|e| EngineError::internal(e.to_string()))?;
+    zip.finish()
+        .map_err(|e| EngineError::internal(e.to_string()))?;
     Ok(())
 }
 

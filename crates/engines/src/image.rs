@@ -5,11 +5,11 @@
 
 use crate::common;
 use crate::pdf;
-use std::path::{Path, PathBuf};
 use formatferry_core::error::{EngineError, EngineErrorKind};
 use formatferry_core::model::*;
 use formatferry_core::registry::{Engine, ExecContext};
 use formatferry_core::util::{self, RunOptions};
+use std::path::{Path, PathBuf};
 
 const IMAGE_EXTS: &[&str] = &[
     "jpg", "jpeg", "png", "webp", "gif", "bmp", "tif", "tiff", "ico", "heic", "heif", "avif", "svg",
@@ -55,21 +55,13 @@ impl ImageMagickEngine {
 
     fn identify(&self, ctx: &ExecContext, input: &Path) -> Option<(u32, u32)> {
         let binary = self.resolve()?;
-        let args: Vec<String> = if binary.file_name().map(|n| n == "magick").unwrap_or(false) {
-            vec![
-                "identify".into(),
-                "-format".into(),
-                "%w %h".into(),
-                input.to_string_lossy().to_string(),
-            ]
-        } else {
-            vec![
-                "identify".into(),
-                "-format".into(),
-                "%w %h".into(),
-                input.to_string_lossy().to_string(),
-            ]
-        };
+        // ImageMagick 7（magick）与 6（identify）参数一致，只是可执行文件名不同
+        let args: Vec<String> = vec![
+            "identify".into(),
+            "-format".into(),
+            "%w %h".into(),
+            input.to_string_lossy().to_string(),
+        ];
         let program = if binary.file_name().map(|n| n == "magick").unwrap_or(false) {
             binary
         } else {
@@ -84,6 +76,12 @@ impl ImageMagickEngine {
         let text = out.stdout.trim();
         let (w, h) = text.split_once(' ')?;
         Some((w.parse().ok()?, h.parse().ok()?))
+    }
+}
+
+impl Default for ImageMagickEngine {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -135,11 +133,7 @@ impl Engine for ImageMagickEngine {
             .file_name()
             .map(|n| n.to_string_lossy().to_string())
             .unwrap_or_default();
-        let version = if name.starts_with("magick") {
-            util::tool_version(&binary, &["-version"])
-        } else {
-            util::tool_version(&binary, &["-version"])
-        };
+        let version = util::tool_version(&binary, &["-version"]);
         let mut probe = EngineProbe::available(vec![ToolProbe {
             name,
             path: Some(binary.to_string_lossy().to_string()),
@@ -318,7 +312,9 @@ impl Engine for ImageMagickEngine {
             "image.batch_convert" => self.batch(ctx, job),
             "image.to_pdf" => self.to_pdf(ctx, job),
             "image.strip_exif" => self.strip(ctx, job),
-            other => Err(EngineError::unsupported(format!("image engine has no op {other}"))),
+            other => Err(EngineError::unsupported(format!(
+                "image engine has no op {other}"
+            ))),
         }
     }
 }
@@ -349,12 +345,27 @@ impl ImageMagickEngine {
         let height = common::clamp_i64(job, "height", 0, 0, 20000);
         let mut ops = Vec::new();
         if width > 0 || height > 0 {
-            let w = if width > 0 { width.to_string() } else { "".into() };
-            let h = if height > 0 { height.to_string() } else { "".into() };
+            let w = if width > 0 {
+                width.to_string()
+            } else {
+                "".into()
+            };
+            let h = if height > 0 {
+                height.to_string()
+            } else {
+                "".into()
+            };
             ops.extend(["-resize".into(), format!("{w}x{h}>")]);
         }
         if matches!(format.as_str(), "jpg" | "jpeg") {
-            ops.extend(["-background".into(), "white".into(), "-alpha".into(), "remove".into(), "-alpha".into(), "off".into()]);
+            ops.extend([
+                "-background".into(),
+                "white".into(),
+                "-alpha".into(),
+                "remove".into(),
+                "-alpha".into(),
+                "off".into(),
+            ]);
         }
         let output = common::out_path(ctx, job, "converted", &format)?;
         self.write(ctx, &job.inputs[0], &output, &ops, Some(quality))?;
@@ -385,7 +396,11 @@ impl ImageMagickEngine {
         let after = util::file_size(&output);
         ctx.report(
             100,
-            format!("{} -> {}", util::human_bytes(before), util::human_bytes(after)),
+            format!(
+                "{} -> {}",
+                util::human_bytes(before),
+                util::human_bytes(after)
+            ),
         );
         Ok(vec![output])
     }
@@ -404,18 +419,31 @@ impl ImageMagickEngine {
                         "resize needs width or height (or mode=percent)",
                     ));
                 }
-                let w = if width > 0 { width.to_string() } else { "".into() };
-                let h = if height > 0 { height.to_string() } else { "".into() };
+                let w = if width > 0 {
+                    width.to_string()
+                } else {
+                    "".into()
+                };
+                let h = if height > 0 {
+                    height.to_string()
+                } else {
+                    "".into()
+                };
                 format!("{w}x{h}>")
             }
         };
-        let ext = job
-            .inputs[0]
+        let ext = job.inputs[0]
             .extension()
             .map(|e| e.to_string_lossy().to_string())
             .unwrap_or_else(|| "png".into());
         let output = common::out_path(ctx, job, "resized", &ext)?;
-        self.write(ctx, &job.inputs[0], &output, &["-resize".into(), geometry], None)?;
+        self.write(
+            ctx,
+            &job.inputs[0],
+            &output,
+            &["-resize".into(), geometry],
+            None,
+        )?;
         Ok(vec![output])
     }
 
@@ -424,8 +452,7 @@ impl ImageMagickEngine {
         let y = common::clamp_i64(job, "y", 0, 0, 20000);
         let width = common::clamp_i64(job, "width", 100, 1, 20000);
         let height = common::clamp_i64(job, "height", 100, 1, 20000);
-        let ext = job
-            .inputs[0]
+        let ext = job.inputs[0]
             .extension()
             .map(|e| e.to_string_lossy().to_string())
             .unwrap_or_else(|| "png".into());
@@ -434,7 +461,11 @@ impl ImageMagickEngine {
             ctx,
             &job.inputs[0],
             &output,
-            &["-crop".into(), format!("{width}x{height}+{x}+{y}"), "+repage".into()],
+            &[
+                "-crop".into(),
+                format!("{width}x{height}+{x}+{y}"),
+                "+repage".into(),
+            ],
             None,
         )?;
         Ok(vec![output])
@@ -442,8 +473,7 @@ impl ImageMagickEngine {
 
     fn rotate(&self, ctx: &ExecContext, job: &Job) -> Result<Vec<PathBuf>, EngineError> {
         let angle = job.param_str("angle").unwrap_or_else(|| "90".into());
-        let ext = job
-            .inputs[0]
+        let ext = job.inputs[0]
             .extension()
             .map(|e| e.to_string_lossy().to_string())
             .unwrap_or_else(|| "png".into());
@@ -470,7 +500,12 @@ impl ImageMagickEngine {
             if max_dim > 0 {
                 ctx.report(
                     ((idx as f32 / total as f32) * 100.0) as u8,
-                    format!("{}/{} {}", idx + 1, total, input.file_name().unwrap_or_default().to_string_lossy()),
+                    format!(
+                        "{}/{} {}",
+                        idx + 1,
+                        total,
+                        input.file_name().unwrap_or_default().to_string_lossy()
+                    ),
                 );
             }
             let out = common::out_path_indexed(ctx, job, "batch", idx + 1, &format)?;
@@ -479,7 +514,12 @@ impl ImageMagickEngine {
                 ops.extend(["-resize".into(), format!("{max_dim}x{max_dim}>")]);
             }
             if matches!(format.as_str(), "jpg" | "jpeg") {
-                ops.extend(["-background".into(), "white".into(), "-alpha".into(), "remove".into()]);
+                ops.extend([
+                    "-background".into(),
+                    "white".into(),
+                    "-alpha".into(),
+                    "remove".into(),
+                ]);
             }
             match self.write(ctx, input, &out, &ops, Some(quality)) {
                 Ok(()) => outputs.push(out),
@@ -494,7 +534,11 @@ impl ImageMagickEngine {
         if outputs.is_empty() {
             return Err(EngineError::new(
                 EngineErrorKind::ToolFailed,
-                format!("all {} files failed: {}", failures.len(), failures.join("; ")),
+                format!(
+                    "all {} files failed: {}",
+                    failures.len(),
+                    failures.join("; ")
+                ),
             ));
         }
         if !failures.is_empty() {
@@ -544,8 +588,7 @@ impl ImageMagickEngine {
     }
 
     fn strip(&self, ctx: &ExecContext, job: &Job) -> Result<Vec<PathBuf>, EngineError> {
-        let ext = job
-            .inputs[0]
+        let ext = job.inputs[0]
             .extension()
             .map(|e| e.to_string_lossy().to_string())
             .unwrap_or_else(|| "jpg".into());

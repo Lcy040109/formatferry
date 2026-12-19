@@ -90,7 +90,14 @@ pub struct ParamSpec {
 }
 
 impl ParamSpec {
-    pub fn int(name: &str, label_zh: &str, label_en: &str, default: i64, min: i64, max: i64) -> Self {
+    pub fn int(
+        name: &str,
+        label_zh: &str,
+        label_en: &str,
+        default: i64,
+        min: i64,
+        max: i64,
+    ) -> Self {
         ParamSpec {
             name: name.into(),
             kind: ParamKind::Int { min, max },
@@ -116,7 +123,13 @@ impl ParamSpec {
         }
     }
 
-    pub fn choice(name: &str, label_zh: &str, label_en: &str, default: &str, choices: &[&str]) -> Self {
+    pub fn choice(
+        name: &str,
+        label_zh: &str,
+        label_en: &str,
+        default: &str,
+        choices: &[&str],
+    ) -> Self {
         ParamSpec {
             name: name.into(),
             kind: ParamKind::Enum {
@@ -252,7 +265,11 @@ pub enum Availability {
     /// 引擎与外部工具均就绪。
     Available,
     /// 已实现，但本机缺少外部工具。
-    ToolMissing { tool: String, reason_zh: String, reason_en: String },
+    ToolMissing {
+        tool: String,
+        reason_zh: String,
+        reason_en: String,
+    },
     /// 架构已登记但尚未实现（必须如实展示，不得假装可用）。
     Planned { note_zh: String, note_en: String },
     /// 当前平台不具备条件（例如缺少系统服务）。
@@ -393,7 +410,12 @@ mod tests {
     #[test]
     fn output_path_does_not_reuse_input_name() {
         let dir = std::path::Path::new("/tmp/out");
-        let p = output_path(dir, std::path::Path::new("/tmp/a/report.final.pdf"), "compress", "pdf");
+        let p = output_path(
+            dir,
+            std::path::Path::new("/tmp/a/report.final.pdf"),
+            "compress",
+            "pdf",
+        );
         let name = p.file_name().unwrap().to_string_lossy().to_string();
         assert!(name.starts_with("report.final-compress-"));
         assert!(name.ends_with(".pdf"));
@@ -402,7 +424,12 @@ mod tests {
     #[test]
     fn stem_is_sanitized() {
         let dir = std::path::Path::new("/tmp/out");
-        let p = output_path(dir, std::path::Path::new("/tmp/..weird:name?.txt"), "x", "txt");
+        let p = output_path(
+            dir,
+            std::path::Path::new("/tmp/..weird:name?.txt"),
+            "x",
+            "txt",
+        );
         let name = p.file_name().unwrap().to_string_lossy().to_string();
         assert!(!name.contains('?'));
         assert!(!name.contains(':'));

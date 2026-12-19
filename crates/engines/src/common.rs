@@ -1,11 +1,11 @@
 //! 引擎共用工具：输出路径、时长探测、参数读取、错误映射。
 
-use std::path::{Path, PathBuf};
 use formatferry_core::error::{EngineError, EngineErrorKind};
 use formatferry_core::guard;
 use formatferry_core::model::{output_path, Job};
 use formatferry_core::registry::ExecContext;
 use formatferry_core::util;
+use std::path::{Path, PathBuf};
 
 /// 在用户输出目录内生成新文件名，并做路径守卫。
 pub fn out_path(
@@ -36,7 +36,12 @@ pub fn out_path_indexed(
         .first()
         .cloned()
         .unwrap_or_else(|| PathBuf::from("output"));
-    let base = output_path(&ctx.output_dir, &primary, &format!("{suffix}{index:03}"), ext);
+    let base = output_path(
+        &ctx.output_dir,
+        &primary,
+        &format!("{suffix}{index:03}"),
+        ext,
+    );
     guard::ensure_within(&ctx.output_dir, &base).map_err(|e| EngineError::internal(e.to_string()))
 }
 
@@ -46,7 +51,11 @@ pub fn temp_path(ctx: &ExecContext, name: &str) -> PathBuf {
 }
 
 /// 读取时长（秒），用于把 ffmpeg 的 `out_time` 换算成真实百分比。
-pub fn ffprobe_duration(ffprobe: &Path, input: &Path, cancel: &std::sync::atomic::AtomicBool) -> Option<f64> {
+pub fn ffprobe_duration(
+    ffprobe: &Path,
+    input: &Path,
+    cancel: &std::sync::atomic::AtomicBool,
+) -> Option<f64> {
     let args: Vec<String> = vec![
         "-v".into(),
         "error".into(),

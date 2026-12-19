@@ -7,12 +7,12 @@
 
 use crate::common;
 use crate::pdf;
-use std::path::{Path, PathBuf};
 use formatferry_core::error::{EngineError, EngineErrorKind};
 use formatferry_core::model::*;
 use formatferry_core::registry::{Engine, ExecContext, PlannedOp};
-use lopdf::dictionary;
 use formatferry_core::util::{self, RunOptions};
+use lopdf::dictionary;
+use std::path::{Path, PathBuf};
 
 const IMAGE_EXTS: &[&str] = &["png", "jpg", "jpeg", "tif", "tiff", "bmp", "webp"];
 
@@ -126,6 +126,12 @@ impl TesseractEngine {
             ));
         }
         Ok(pages)
+    }
+}
+
+impl Default for TesseractEngine {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -263,7 +269,9 @@ impl Engine for TesseractEngine {
                 reason_en: "Tesseract and language data are required".into(),
             });
         }
-        if matches!(op_id, "ocr.pdf" | "ocr.searchable_pdf") && util::find_tool("pdftoppm").is_none() {
+        if matches!(op_id, "ocr.pdf" | "ocr.searchable_pdf")
+            && util::find_tool("pdftoppm").is_none()
+        {
             return Some(Availability::ToolMissing {
                 tool: "pdftoppm".into(),
                 reason_zh: "PDF 识别需要 Poppler 的 pdftoppm 渲染页面".into(),
@@ -287,7 +295,8 @@ impl Engine for TesseractEngine {
                 vec![],
             ),
             note_zh: "Tesseract 对手写体几乎不可用；需要专门的识别模型，暂不提供以免误导。".into(),
-            note_en: "Tesseract performs poorly on handwriting; a dedicated model is required.".into(),
+            note_en: "Tesseract performs poorly on handwriting; a dedicated model is required."
+                .into(),
         }]
     }
 
@@ -296,7 +305,9 @@ impl Engine for TesseractEngine {
             "ocr.image" => self.image(ctx, job),
             "ocr.pdf" => self.pdf_text(ctx, job),
             "ocr.searchable_pdf" => self.searchable_pdf(ctx, job),
-            other => Err(EngineError::unsupported(format!("ocr engine has no op {other}"))),
+            other => Err(EngineError::unsupported(format!(
+                "ocr engine has no op {other}"
+            ))),
         }
     }
 }
@@ -354,7 +365,11 @@ impl TesseractEngine {
             let base = ctx.work_dir.join(format!("ocrpdf-{idx:03}"));
             let produced = self.run_tesseract(ctx, page, &base, &lang, "txt", 3)?;
             let content = std::fs::read_to_string(&produced).unwrap_or_default();
-            text.push_str(&format!("--- page {} ---\n{}\n\n", idx + 1, content.trim_end()));
+            text.push_str(&format!(
+                "--- page {} ---\n{}\n\n",
+                idx + 1,
+                content.trim_end()
+            ));
             ctx.report(
                 (((idx + 1) as f32 / total as f32) * 100.0) as u8,
                 format!("OCRed page {}/{}", idx + 1, total),
@@ -410,7 +425,14 @@ impl TesseractEngine {
                 let Some(src_page) = subset_pages.first().copied() else {
                     continue;
                 };
-                copy_page_into(&subset, src_page, &mut merged, pages_id, &mut counter, &mut kids)?;
+                copy_page_into(
+                    &subset,
+                    src_page,
+                    &mut merged,
+                    pages_id,
+                    &mut counter,
+                    &mut kids,
+                )?;
                 let _ = (doc_idx, number);
             }
         }
@@ -426,7 +448,9 @@ impl TesseractEngine {
             "Type" => "Catalog",
             "Pages" => lopdf::Object::Reference(pages_id),
         });
-        merged.trailer.set("Root", lopdf::Object::Reference(catalog_id));
+        merged
+            .trailer
+            .set("Root", lopdf::Object::Reference(catalog_id));
         let out = common::out_path(ctx, job, "searchable", "pdf")?;
         merged
             .save(&out)

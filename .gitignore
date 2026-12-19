@@ -27,3 +27,7 @@ dist/
 # 系统
 .DS_Store
 Thumbs.db
+
+# Web 构建产物（docker 镜像构建时拷入 ui/build/web）
+docker/pwa/*
+!docker/pwa/.gitkeep

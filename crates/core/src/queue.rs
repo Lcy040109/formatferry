@@ -67,7 +67,10 @@ impl Scheduler {
                 .spawn(move || worker_loop(inner))
                 .expect("failed to spawn worker thread");
         }
-        scheduler.inner.workers_hint.store(parallel as u64, Ordering::SeqCst);
+        scheduler
+            .inner
+            .workers_hint
+            .store(parallel as u64, Ordering::SeqCst);
         scheduler
     }
 
@@ -281,11 +284,7 @@ fn worker_loop(inner: Arc<Inner>) {
                 .unwrap_or_else(|| Arc::new(AtomicBool::new(false)))
         };
 
-        let limits = inner
-            .limits
-            .lock()
-            .map(|l| l.clone())
-            .unwrap_or_default();
+        let limits = inner.limits.lock().map(|l| l.clone()).unwrap_or_default();
 
         let events = inner.events.lock().ok().and_then(|g| g.clone());
         let store = inner.store.clone();

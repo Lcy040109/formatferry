@@ -38,6 +38,8 @@ jobs:
             · 未连接时仅能浏览界面与能力矩阵，界面会明确提示，不做假装转换。
           TXT
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ui/build/web

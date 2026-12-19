@@ -1,3 +1,4 @@
+#![allow(clippy::too_many_arguments)] // op()/encode_* 等声明式辅助函数参数天然较多
 //! 内置转换引擎集合。
 //!
 //! 每个引擎只负责“把外部工具/库包装成可验证的转换”，所有安全与状态判断都在核心层。
@@ -11,8 +12,8 @@ pub mod media;
 pub mod ocr;
 pub mod pdf;
 
-use std::sync::Arc;
 use formatferry_core::Registry;
+use std::sync::Arc;
 
 /// 全部内置引擎。新增引擎只需在此追加一行。
 pub fn default_registry() -> Registry {

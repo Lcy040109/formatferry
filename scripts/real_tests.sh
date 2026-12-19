@@ -43,6 +43,10 @@ run() {
   local log="$dir/run.log"
   if ! $T convert --out "$dir" "$@" >"$log" 2>&1; then
     record "$name" FAIL "exit!=0; $(grep -E '^(ToolFailed|Unsupported|InvalidInput|InvalidOutput|Guard|Internal|Cancelled|Timeout)' "$log" | head -1)"
+    # 失败时把引擎原始输出打到 stdout，CI 日志里能直接看到根因（不是"神秘失败"）
+    echo "  --- $name 引擎输出（末 20 行）---"
+    tail -20 "$log" | sed 's/^/  | /'
+    echo "  --- end $name ---"
     return
   fi
   local produced=""
