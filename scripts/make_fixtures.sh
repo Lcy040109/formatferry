@@ -26,8 +26,8 @@ ffmpeg -v error -y -f lavfi -i "sine=frequency=880:duration=3" -c:a libmp3lame -
 ffmpeg -v error -y -f lavfi -i "sine=frequency=550:duration=2" -c:a flac "$OUT/tone.flac"
 
 echo "== images =="
-# ImageMagick 6 的默认字体名是 helvetica/DejaVu-Sans，最小化容器或 runner 上可能一个都找不到，
-# 直接报 "unable to read font `helvetica'" 并中断。这里显式挑一个存在的 ttf，找不到再退回默认行为。
+# ImageMagick 6 默认字体名是 helvetica/DejaVu-Sans，最小化容器或 runner 上可能一个都找不到，
+# 会直接报 "unable to read font `helvetica'" 并中断。这里显式挑一个存在的 ttf。
 FONT_ARGS=()
 for f in /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf \
          /usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf \
@@ -61,11 +61,16 @@ MD
 
 printf '纯文本测试\n第二行：Hello FormatFerry\n' > "$OUT/note.txt"
 
-# 用 LibreOffice 把 markdown 不能直接吃的格式生成出来：先 docx
-pandoc "$OUT/note.md" -o "$OUT/note.docx"
-# HTML 与 RTF 也生成一份
-pandoc "$OUT/note.md" -s -o "$OUT/note.html"
-pandoc "$OUT/note.md" -s -o "$OUT/note.rtf"
+# docx / html / rtf 由 Pandoc 生成。UI 侧的测试只需要 note.txt 与 photo.png，
+# 所以这里允许在没装 Pandoc 的环境（例如只跑 flutter test 的精简 job）跳过，
+# 但必须显式告警，避免“素材缺失”被误当成“转换通过”。
+if command -v pandoc >/dev/null 2>&1; then
+  pandoc "$OUT/note.md" -o "$OUT/note.docx"
+  pandoc "$OUT/note.md" -s -o "$OUT/note.html"
+  pandoc "$OUT/note.md" -s -o "$OUT/note.rtf"
+else
+  echo "!! 未找到 pandoc，跳过 note.docx / note.html / note.rtf（只影响文档类用例）"
+fi
 
 echo "== pdf =="
 # 由图片生成多页 PDF（走本仓库自己的引擎，避免依赖外部 PDF 库）

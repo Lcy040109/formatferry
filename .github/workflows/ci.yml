@@ -7,7 +7,9 @@ on:
     branches: [main, develop]
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # 同一分支的 push 与 pull_request 是两个独立事件，用 event_name 分开分组，
+  # 否则后触发的一次会把前一次正在跑的 job 整批取消（macOS/iOS 之前就是这样被取消的）。
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -124,7 +126,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libgtk-3-dev ninja-build clang cmake pkg-config liblzma-dev \
-            imagemagick ffmpeg fonts-dejavu-core fonts-liberation
+            imagemagick ffmpeg pandoc fonts-dejavu-core fonts-liberation
           # ui/test/local_engine_test.dart 跑的是真实图片转换，需要 .fixtures 里的真实素材
           bash scripts/make_fixtures.sh .fixtures
       - name: 本地引擎
