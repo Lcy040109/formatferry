@@ -16,11 +16,11 @@
 
 - [x] 音视频：转码、压缩、裁剪、合并、GIF、提取音频、响度归一（FFmpeg）
 - [x] 图片：转换、压缩、缩放、裁剪、旋转、批量、转 PDF、清 EXIF（ImageMagick）
-- [x] PDF：合并、拆分、压缩、旋转、提取页、重排、水印、解密、提取图片/文本、OCR
-- [x] 文档：Office→PDF、文本→PDF、PDF→Word（图片版）、Markdown/HTML→DOCX/EPUB（LibreOffice/Pandoc）
+- [x] PDF：合并、拆分、压缩、旋转、提取页、重排、水印、解密、加密（RC4-128）、提取图片/文本、OCR
+- [x] 文档：Office→PDF、文本→PDF、PDF→Word（图片版）、PDF→PPTX（图片版 16:9）、Markdown/HTML→DOCX/EPUB（LibreOffice/Pandoc）
 - [x] 压缩包：ZIP/TAR/GZ 创建与解压
-- [ ] `pdf.encrypt`：走 Ghostscript 写入 RC4/AES 加密（不用半成品冒充）
-- [ ] `doc.pdf_to_pptx`（图片版）：ODP 中转生成真实 PPTX
+- [x] `pdf.encrypt`：lopdf V2 RC4-128 口令加密（AES-128/256 暂缓，底层加密过滤器未对外暴露）
+- [x] `doc.pdf_to_pptx`（图片版）：poppler 逐页高清图 + 手写 OOXML 包，文字不可编辑已在界面/文档标注
 - [ ] `doc.pdf_to_excel`：基于版面分析的表格抽取 → XLSX
 
 ## v0.3 · 体验
@@ -34,10 +34,10 @@
 ## v0.4 · 平台与分发
 
 - [ ] Windows MSI/便携版、macOS DMG（公证）、Linux AppImage/DEB/RPM
-- [ ] Android APK/AAB（含 arm64-v8a / armeabi-v7a / x86_64）
+- [x] Android APK/AAB（arm64-v8a / armeabi-v7a / x86_64，当前 debug 签名可侧载、不可上架）
 - [ ] iOS Xcode 工程 + 可签名 IPA 流程
 - [ ] 六端原生库（FFI）交叉编译与打包脚本
-- [ ] Web：PWA 离线壳 + 本地服务发现
+- [x] Web：PWA 离线壳；Phase 1 本机自包含回退包（内置 server + PWA + 启动脚本）；Phase 2 浏览器内 WASM 纯 Rust 子集
 
 ## v0.5 · 局域网与自托管
 
