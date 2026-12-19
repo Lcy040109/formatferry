@@ -1,9 +1,10 @@
 name: probe-macos
 
 # 临时探针：确认本仓库是否真的能拿到 macOS runner。
-# 只做 workflow_dispatch，不影响正常 CI 流程；验证完即删除。
+# 只做 push 触发，验证完即删除。
 on:
-  workflow_dispatch:
+  push:
+    branches: [ci-probe]
 
 jobs:
   probe:
