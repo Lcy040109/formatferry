@@ -193,6 +193,8 @@ jobs:
           cargo build --release -p formatferry-server
           cd ui && flutter pub get && flutter build web --release --pwa-strategy=offline-first
           cd .. && bash scripts/package-selfhost.sh linux
+          # 放到工作区根目录，避免上传 artifact 时保留 dist/ 前缀导致下载后嵌套成 dist/dist/。
+          cp dist/formatferry-web-selfhost-linux-x86_64.tar.gz ./
       - name: Windows 自包含包
         if: matrix.os == 'windows-latest'
         shell: pwsh
@@ -207,7 +209,6 @@ jobs:
           name: formatferry-selfhost-${{ matrix.name }}
           path: |
             formatferry-web-selfhost-*.tar.gz
-            dist/formatferry-web-selfhost-*.tar.gz
             formatferry-web-selfhost-*.zip
 
   docker:
