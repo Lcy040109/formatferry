@@ -309,7 +309,7 @@ class ZhStrings extends Strings {
   @override
   String get localEngineUnavailable => '本机引擎加载失败，请检查原生库是否随安装包分发';
   @override
-  String get webNeedsServer => '网页版需要通过局域网或自托管服务转换，请先在设置里填写服务地址';
+  String get webNeedsServer => '网页版由当前站点提供转换服务；如需连接其他局域网设备或自托管服务，再填写对应地址';
   @override
   String get dropUnsupportedWeb => '浏览器版请使用“选择文件”按钮';
   @override
@@ -536,7 +536,7 @@ class EnStrings extends Strings {
       'Local engine failed to load. Check that the native library ships with the app.';
   @override
   String get webNeedsServer =>
-      'The web build converts through a LAN or self-hosted server. Set its URL in Settings.';
+      'The web build converts through the backend of this site. Set a URL only to connect to another LAN or self-hosted server.';
   @override
   String get dropUnsupportedWeb => 'Use the “Choose files” button in the browser';
   @override

@@ -98,8 +98,9 @@ Dart→C ABI 集成测试、Flutter 界面与启动回归测试、HTTP 接口 7 
 | **局域网** | 同一网络里的电脑 / NAS（`formatferry-server`） | 只发到你填的服务器地址 |
 | **自托管** | 你自己的 Docker 部署 | 只发到你的服务器 |
 
-任何情况下都不会未经授权把文件上传到第三方服务。网页版没有本地引擎，必须连局域网或自托管服务，
-界面会直接说明这一点，而不是假装“在浏览器里转换”。
+任何情况下都不会未经授权把文件上传到第三方服务。网页版没有本地引擎，默认请求当前站点的
+同源后端；公开部署后，访客打开链接即可转换，无需在访客本机启动任何程序。浏览器内零后端的
+WASM 子集仍在规划中，界面会如实说明，而不是假装“在浏览器里转换”。
 
 ---
 
@@ -139,11 +140,18 @@ FORMATFERRY_BIND=0.0.0.0:8787 FORMATFERRY_PWA_DIR=ui/build/web \
   ./target/release/formatferry-server
 ```
 
+网页端默认与后端**同源**：服务地址留空即请求当前站点，公开托管无需手填地址；只有连接
+另一台局域网设备或另外的服务时，才在设置里填写地址。纯静态托管（如 GitHub Pages）
+没有后端进程，不能完成转换，边界与部署方式见 `docs/web-standalone.md`。
+
 ### 4. Docker 自托管
 
 ```bash
+# 先把网页产物打包进 docker/pwa（CI 自动完成；本地手动跑一次即可）
+bash scripts/build-web-pwa.sh
 docker compose -f docker/compose.yaml up -d --build
-# 打开 http://<服务器>:8787，首次使用在设置里填同样的 token
+# 打开 http://<服务器>:8787；网页同源调用后端，服务地址留空即可。
+# 若后端设了 FORMATFERRY_TOKEN，在设置里填入同一 token。
 ```
 
 ---
@@ -209,7 +217,7 @@ bash scripts/api_smoke.sh                    # HTTP 接口真实调用
 | Linux x86_64 | ✅ CI 实际构建 + Release 资产 | `formatferry-linux-x86_64.tar.gz` |
 | Windows x64 | ✅ CI 实际构建 + Release 资产 | `formatferry-windows-x64.zip`（解压即用） |
 | Android | ✅ CI 实际构建 + Release 资产 | `formatferry-android-universal-<版本>.apk`（通用包，直接侧载安装）、`formatferry-android-<版本>.aab`（上架用） |
-| Web / PWA | ✅ 已实际 `flutter build web` | 静态包 `formatferry-web.tar.gz`；自包含回退包 `formatferry-web-selfhost-linux-x86_64.tar.gz` / `formatferry-web-selfhost-windows-x64.zip`（内置本机后端，解压启动即用，不连远程）；在线版走 GitHub Pages |
+| Web / PWA | ✅ 已实际 `flutter build web` | 静态包 `formatferry-web.tar.gz`（纯静态，单独托管不能转换）；自包含回退包 `formatferry-web-selfhost-linux-x86_64.tar.gz` / `formatferry-web-selfhost-windows-x64.zip`（内置本机后端，解压启动即用）；公开部署用 Docker 镜像，后端同源托管前端，打开链接即可转换 |
 | macOS / iOS | 🟡 工程就绪，等 Apple 构建环境 | 需要 macOS runner 与签名证书，见 `docs/platforms.md` |
 
 **Android 安装说明**：到 [Releases](https://github.com/Lcy040109/formatferry/releases) 下载

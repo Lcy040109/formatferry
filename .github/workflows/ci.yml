@@ -320,6 +320,19 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: 构建并打包 PWA 到 docker/pwa
+        run: |
+          cd ui && flutter pub get
+          flutter build web --release --pwa-strategy=offline-first
+          cd ..
+          rm -rf docker/pwa/*
+          cp -r ui/build/web/. docker/pwa/
+          ls -R docker/pwa | head -20
       - uses: docker/setup-buildx-action@v3
       - name: 构建镜像
         uses: docker/build-push-action@v6

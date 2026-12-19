@@ -251,7 +251,17 @@ class HttpBackend implements ConversionBackend {
   String get label => kind == 'selfhost' ? 'Self-hosted' : 'LAN';
 
   @override
-  String get targetDescription => baseUrl;
+  String get targetDescription =>
+      baseUrl.trim().isEmpty ? 'same origin (this site)' : baseUrl;
+
+  /// 地址留空时回到当前站点同源：网页从哪个站点打开，就请求那个站点的后端。
+  String get _resolvedBase {
+    final raw = baseUrl.trim();
+    if (raw.isNotEmpty) return raw;
+    final origin = Uri.base.origin;
+    if (origin.isNotEmpty) return origin;
+    return 'http://127.0.0.1:8787';
+  }
 
   Map<String, String> get _headers => {
         if (token != null && token!.isNotEmpty)
@@ -259,7 +269,7 @@ class HttpBackend implements ConversionBackend {
       };
 
   Uri _u(String path, [Map<String, String>? query]) =>
-      Uri.parse(baseUrl).replace(
+      Uri.parse(_resolvedBase).replace(
         path: path,
         queryParameters: query,
       );
