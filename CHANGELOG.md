@@ -2,6 +2,22 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## 0.2.0-rc.2 — 预发布候选（2026-12-20）
+
+> 预发布（Release Candidate），供测试反馈；非正式稳定版。本候选在 rc.1 基础上并入 Android 签名接线与浏览器内 WASM 纯 Rust 子集。
+
+### Android 签名接线
+- `ui/android/app/build.gradle.kts` 从 `android-signing.properties`（gitignore）或环境变量读取 keystore / store 密码 / 别名 / key 密码；配置齐全才建立 `release` 签名，否则回退 debug 签名（可侧载安装，不可上架应用商店）。
+- CI 在存在 `FF_KEYSTORE_BASE64` 等签名 secret 时解码注入 release 签名；缺 secret 保持 debug，不报错失败。
+- 新增 `scripts/gen-android-keystore.sh`（keytool 生成 RSA2048 / 9125 天 keystore 并写 properties）；`*.keystore` / `*.jks` / `android-signing.properties` 已加入 `.gitignore`。
+
+### 浏览器内 WASM 纯 Rust 子集
+- 新增独立 workspace member `crates/wasm`（包名 `formatferry-wasm`），内存进出 `Vec<u8>`，不依赖 core/engines/ffi，不碰 `std::fs` / 子进程，可编译到 `wasm32-unknown-unknown`。
+- 子集操作（与前端注册表一一对应）：`archive.compress`、`archive.extract`、`pdf.merge`、`pdf.split`、`pdf.extract_pages`、`pdf.reorder`、`pdf.rotate`、`pdf.watermark`、`pdf.decrypt`、`pdf.encrypt`。
+- 前端新增 `WasmBackend`，持有 `HttpBackend` 兜底；能力、提交、历史、取消、重试、删除、清空、下载地址、ping 全部委托兜底后端。
+- CI core job 新增 wasm32 编译门禁（`rustup target add wasm32-unknown-unknown` + `cargo build --target wasm32-unknown-unknown -p formatferry-wasm`）。
+- 边界（如实说明）：Dart ↔ WASM 胶水尚未在真实浏览器接通并验证，当前 `wasmAvailable` 恒为 false，子集操作暂仍回退 HTTP 后端；7z/RAR、音视频、Office、OCR、ImageMagick 系图片、图片格式转换、PDF 压缩/转图/抽图/提文本不属本子集，必须回退后端。
+
 ## 0.2.0-rc.1 — 预发布候选（2026-12-20）
 
 > 预发布（Release Candidate），供测试反馈；非正式稳定版。Phase 2 浏览器内 WASM 纯前端转换仍为规划项。

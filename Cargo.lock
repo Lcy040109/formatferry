@@ -523,7 +523,7 @@ dependencies = [
 
 [[package]]
 name = "formatferry-cli"
-version = "0.2.0-rc.1"
+version = "0.2.0-rc.2"
 dependencies = [
  "anyhow",
  "clap",
@@ -537,7 +537,7 @@ dependencies = [
 
 [[package]]
 name = "formatferry-core"
-version = "0.2.0-rc.1"
+version = "0.2.0-rc.2"
 dependencies = [
  "rusqlite",
  "serde",
@@ -552,7 +552,7 @@ dependencies = [
 
 [[package]]
 name = "formatferry-engines"
-version = "0.2.0-rc.1"
+version = "0.2.0-rc.2"
 dependencies = [
  "flate2",
  "formatferry-core",
@@ -567,7 +567,7 @@ dependencies = [
 
 [[package]]
 name = "formatferry-ffi"
-version = "0.2.0-rc.1"
+version = "0.2.0-rc.2"
 dependencies = [
  "formatferry-core",
  "formatferry-engines",
@@ -577,7 +577,7 @@ dependencies = [
 
 [[package]]
 name = "formatferry-server"
-version = "0.2.0-rc.1"
+version = "0.2.0-rc.2"
 dependencies = [
  "anyhow",
  "axum",
@@ -595,7 +595,7 @@ dependencies = [
 
 [[package]]
 name = "formatferry-wasm"
-version = "0.2.0-rc.1"
+version = "0.2.0-rc.2"
 dependencies = [
  "flate2",
  "lopdf",
