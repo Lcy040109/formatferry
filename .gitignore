@@ -10,6 +10,10 @@ ui/.packages
 ui/**/GeneratedPluginRegistrant.*
 ui/android/.gradle
 ui/android/local.properties
+# Android release 签名密钥（本地/CI 注入，禁止入库）
+ui/android/*.keystore
+ui/android/*.jks
+ui/android/android-signing.properties
 ui/ios/Pods
 ui/macos/Pods
 ui/windows/flutter/ephemeral

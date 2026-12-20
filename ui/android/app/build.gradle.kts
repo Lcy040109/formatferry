@@ -1,8 +1,29 @@
+import java.io.File
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Release 签名：优先读 `ui/android/android-signing.properties`，其次读环境变量。
+// 未配置任何密钥时，release 回退 debug 签名（可侧载、不可上架），与历史行为一致。
+val signingPropsFile = rootProject.file("android-signing.properties")
+val signingProps = Properties()
+if (signingPropsFile.exists()) {
+    signingProps.load(FileInputStream(signingPropsFile))
+}
+
+fun signingProp(key: String): String? =
+    signingProps.getProperty(key) ?: System.getenv(key)
+
+val keystorePath = signingProp("FF_KEYSTORE_FILE")
+val storePassword = signingProp("FF_STORE_PASSWORD")
+val keyAlias = signingProp("FF_KEY_ALIAS")
+val keyPassword = signingProp("FF_KEY_PASSWORD")
+val releaseConfigured = keystorePath != null && storePassword != null && keyAlias != null
 
 android {
     namespace = "app.formatferry.formatferry"
@@ -18,25 +39,38 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "app.formatferry.formatferry"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = 36
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
-        // You can force using the value of versionCode by specifying the `-P force-version-code-ignoring-abi=true`
-        // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (releaseConfigured) {
+            create("release") {
+                storeFile = if (File(keystorePath!!).isAbsolute) {
+                    File(keystorePath)
+                } else {
+                    rootProject.file(keystorePath)
+                }
+                storePassword = storePassword
+                keyAlias = keyAlias
+                keyPassword = keyPassword ?: storePassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // 配置了 release 密钥就用正式签名；否则回退 debug 签名（见文件顶部说明）。
+            signingConfig = if (releaseConfigured) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }
