@@ -37,7 +37,8 @@
 - [x] Android APK/AAB（arm64-v8a / armeabi-v7a / x86_64，当前 debug 签名可侧载、不可上架）
 - [ ] iOS Xcode 工程 + 可签名 IPA 流程
 - [ ] 六端原生库（FFI）交叉编译与打包脚本
-- [x] Web：PWA 离线壳；Phase 1 本机自包含回退包（内置 server + PWA + 启动脚本）；Phase 2 浏览器内 WASM 纯 Rust 子集
+- [x] Web：PWA 离线壳；Phase 1 本机自包含回退包（内置 server + PWA + 启动脚本）
+- [~] Phase 2 浏览器内 WASM：Rust 纯 Rust 内存子集（`crates/wasm`，主机测试 + wasm32 编译门禁）已落地；Dart 浏览器胶水接通与端到端验证待办
 
 ## v0.5 · 局域网与自托管
 

@@ -1,7 +1,7 @@
 # 网页端独立使用：混合架构与边界
 
-> 状态：Phase 1（本地回退包）已随版本发布；Phase 2（浏览器内 WASM 子集）为规划项，
-> 未完成的能力不会在界面里假装可用。
+> 状态：Phase 1（本地回退包）已随版本发布；Phase 2 的 Rust 纯 Rust 内存子集已落地并通过
+> wasm32 编译门禁，但浏览器胶水尚未接通验证，未完成的能力不会在界面里假装可用。
 
 ## 1. 为什么纯静态网页不能直接转换
 
@@ -89,21 +89,28 @@ docker run -d --name formatferry -p 8787:8787 \
 - 公开后端仍是服务端执行：访客上传的文件在服务器上处理，受服务器算力、存储和
   外部 CLI 可用性限制；浏览器内零后端的 WASM 子集仍属 Phase 2（见 2.2）。
 
-### 2.2 Phase 2：浏览器内 WASM 子集（规划，未落地）
+### 2.2 Phase 2：浏览器内 WASM 子集（Rust 子集已落地，浏览器胶水待接通）
 
-把引擎中**纯 Rust** 的部分编译为 WASM，在浏览器内存里完成，不需要任何后端：
+Rust 侧独立 crate `crates/wasm`（`formatferry-wasm`）已把引擎中**纯 Rust、内存字节进出**
+的部分实现为可编译到 `wasm32-unknown-unknown` 的子集：不碰文件系统、不调子进程。
+主机单元测试通过，CI 有 wasm32 编译门禁。
 
-| WASM 子集（候选） | 依赖 | 说明 |
+| WASM 子集（已在 Rust 侧实现） | 依赖 | 说明 |
 |---|---|---|
 | `archive.compress`（zip / tar.gz） | zip、tar、flate2（纯 Rust） | 7z 不在子集 |
-| `archive.extract`（zip / tar.gz） | 同上 | RAR / 7Z 不在子集 |
-| `pdf.merge` `pdf.split` `pdf.extract_pages` `pdf.reorder` `pdf.rotate` `pdf.watermark` `pdf.decrypt` | lopdf（纯 Rust） | 直接改 PDF 对象树 |
-| `pdf.to_text`（lopdf 回退路径） | lopdf | 文本提取质量低于 poppler，复杂子集字体可能取不到 |
-| 图片格式转换/缩放/裁剪/旋转（第二期） | 需引入纯 Rust `image` crate | 当前实现走 ImageMagick CLI，不在第一批 |
+| `archive.extract`（zip / tar / gz） | 同上 | RAR / 7Z 不在子集 |
+| `pdf.merge` `pdf.split` `pdf.extract_pages` `pdf.reorder` `pdf.rotate` `pdf.watermark` `pdf.decrypt` `pdf.encrypt` | lopdf（纯 Rust） | 直接改 PDF 对象树；加密为 RC4-128 |
 
-**浏览器内做不了、必须回退后端**：全部音视频、Office 文档、PDF 压缩/转图/抽图、
-RAR/7Z 解压、OCR、当前 ImageMagick 系图片操作；`pdf.encrypt`（RC4-128）已在后端实现，
-但暂未纳入浏览器内 WASM 子集。
+**尚未落地（如实标注）**：
+
+- Dart 加载 `.wasm` 的浏览器胶水（内存字节进出、结果回传）还没有在真实浏览器内接通与验证；
+  前端 `WasmBackend` 当前内部全部回退到 HTTP 后端，`wasmAvailable` 恒为 `false`。
+  接通后只需把可用探测改为真实结果，并在子集操作上走 WASM 执行。
+- `pdf.to_text`（lopdf 回退路径）、图片格式转换/缩放/裁剪/旋转（需引入纯 Rust `image` crate）
+  列入后续批次，当前不在子集内。
+
+**浏览器内做不了、必须回退后端**：全部音视频、Office 文档、PDF 压缩/转图/抽图/提文本、
+RAR/7Z 解压、OCR、当前 ImageMagick 系图片操作。
 
 ## 3. 与现有产物的关系
 

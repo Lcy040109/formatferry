@@ -38,6 +38,10 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: 单元测试
         run: cargo test --workspace
+      - name: WASM 子集编译门禁（wasm32-unknown-unknown）
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo build --target wasm32-unknown-unknown -p formatferry-wasm
       - name: 能力矩阵
         run: |
           cargo build --release -p formatferry-cli

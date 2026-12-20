@@ -1,0 +1,16 @@
+[package]
+name = "formatferry-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Browser-side pure-Rust in-memory conversion subset for FormatFerry (compiles to wasm32)"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+zip = { version = "9", default-features = false, features = ["deflate"] }
+tar = "0.4"
+flate2 = "1"
+lopdf = "0.42"
+thiserror = "2"
