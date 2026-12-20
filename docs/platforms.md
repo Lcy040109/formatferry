@@ -98,10 +98,23 @@ cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o ui/android/app/src/main/jniLi
      一个包适配所有机型，下载后允许「安装未知来源应用」即可安装。
    - `formatferry-android-<版本>.aab`：Google Play 上架格式。
 
-   签名现状：`ui/android/app/build.gradle.kts` 的 release 构建当前用 debug keystore 签名
-   （Flutter 模板默认行为），**可安装、不可上架**。要出正式签名包，需要你自己生成 keystore，
-   在 `ui/android/` 下放 `key.properties`（不入库）并接到 `signingConfigs.release`；
-   CI 侧则要把 keystore 以 base64 存进 Secrets 再在 job 里还原。
+   签名现状：release 构建会**优先读正式签名**，读不到密钥时才回退 debug keystore（Flutter 模板默认行为），
+   回退状态下**可安装、不可上架**。
+
+   本地正式签名：在 `ui/android/` 放 `android-signing.properties`（已在 `.gitignore`，不入库），内容：
+
+   ```properties
+   FF_KEYSTORE_FILE=release.keystore
+   FF_STORE_PASSWORD=<store 密码>
+   FF_KEY_ALIAS=<别名>
+   FF_KEY_PASSWORD=<key 密码，留空则与 store 密码相同>
+   ```
+
+   生成 keystore：运行 `scripts/gen-android-keystore.sh`（或用 JDK 自带 `keytool -genkeypair ...`）。
+
+   CI 正式签名：在仓库 Secrets 配置 `FF_KEYSTORE_BASE64`（keystore 的 base64）、
+   `FF_STORE_PASSWORD`、`FF_KEY_ALIAS`、`FF_KEY_PASSWORD`；`ci.yml` / `release.yml` 的 android job
+   检测到 `FF_KEYSTORE_BASE64` 非空时解码还原 keystore 并注入 release 签名，缺 Secret 时保持 debug 签名。
 
 移动端引擎的现实问题：FFmpeg 可以在 Android 上跑；**LibreOffice 没有官方 Android 版**，
 因此 `doc.office_to_pdf` 在移动端会显示 `platform_unsupported`（这是如实的能力矩阵，而不是假装可用）。
