@@ -94,11 +94,13 @@ class AppState extends ChangeNotifier {
     switch (settings.mode) {
       case 'lan':
       case 'selfhost':
-        _backend = HttpBackend(
+        final http = HttpBackend(
           baseUrl: settings.serverUrl.trim(),
           token: settings.serverToken.trim(),
           kindOverride: settings.mode,
         );
+        // Web 端挂一层 WASM 子集后端；胶水接通前它内部全部回退到 HTTP 后端。
+        _backend = kIsWeb ? WasmBackend(fallback: http) : http;
       default:
         _backend = LocalBackend();
     }

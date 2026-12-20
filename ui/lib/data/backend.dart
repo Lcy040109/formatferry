@@ -408,6 +408,85 @@ class HttpBackend implements ConversionBackend {
   }
 }
 
+/// 浏览器内 WASM 子集后端：子集操作计划走本地 WASM，其余操作回退到内部 HttpBackend。
+///
+/// 状态如实说明：
+/// - Rust 侧 `formatferry-wasm`（`crates/wasm`）已在主机单元测试通过，并可编译到
+///   `wasm32-unknown-unknown`（CI 有编译门禁）；
+/// - 当前 Dart 加载 `.wasm` 的浏览器胶水尚未在真实浏览器内接通与验证，因此
+///   [wasmAvailable] 恒为 `false`，所有请求暂时都回退到内部后端。
+///   胶水接通后，把 [wasmAvailable] 改为真实探测结果，并在 [submit]/[watch] 里对
+///   [browserSupportedOps] 内的操作走 WASM 执行即可，无需改动界面与回退链路。
+class WasmBackend implements ConversionBackend {
+  WasmBackend({required this.fallback});
+
+  final HttpBackend fallback;
+
+  /// 与 Rust `formatferry_wasm::supported_ops()` 一一对应的浏览器内可完成操作。
+  static const Set<String> browserSupportedOps = {
+    'archive.compress',
+    'archive.extract',
+    'pdf.merge',
+    'pdf.split',
+    'pdf.extract_pages',
+    'pdf.reorder',
+    'pdf.rotate',
+    'pdf.watermark',
+    'pdf.decrypt',
+    'pdf.encrypt',
+  };
+
+  /// 浏览器内 WASM 运行时是否已可用。
+  ///
+  /// TODO(wasm-glue): 接通 `.wasm` 加载、内存字节进出与结果回传后，改为真实探测结果。
+  bool get wasmAvailable => false;
+
+  /// 该操作能否在浏览器内离线由 WASM 完成。
+  bool canRunOffline(String op) =>
+      wasmAvailable && browserSupportedOps.contains(op);
+
+  @override
+  String get kind => fallback.kind;
+
+  @override
+  String get label => fallback.label;
+
+  @override
+  String get targetDescription => fallback.targetDescription;
+
+  @override
+  Future<CapabilityMatrix> capabilities() => fallback.capabilities();
+
+  @override
+  Future<JobView> submit(JobRequest request) => fallback.submit(request);
+
+  @override
+  Future<List<JobView>> history({int limit = 50}) =>
+      fallback.history(limit: limit);
+
+  @override
+  Future<void> cancel(String id) => fallback.cancel(id);
+
+  @override
+  Future<void> retry(String id) => fallback.retry(id);
+
+  @override
+  Future<void> delete(String id) => fallback.delete(id);
+
+  @override
+  Future<void> clearHistory() => fallback.clearHistory();
+
+  @override
+  Stream<JobView> watch(JobView initial, JobRequest request) =>
+      fallback.watch(initial, request);
+
+  @override
+  Uri? downloadUri(JobView job, int index) => fallback.downloadUri(job, index);
+
+  @override
+  Future<bool> ping() => fallback.ping();
+}
+
 extension JobViewCopy on JobView {
   JobView copyWithCancelled() => JobView(
         id: id,
