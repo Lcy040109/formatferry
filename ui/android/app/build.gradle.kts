@@ -1,3 +1,4 @@
+import java.io.File
 import java.io.FileInputStream
 import java.util.Properties
 
@@ -50,8 +51,8 @@ android {
     signingConfigs {
         if (releaseConfigured) {
             create("release") {
-                storeFile = if (java.io.File(keystorePath!!).isAbsolute) {
-                    java.io.File(keystorePath)
+                storeFile = if (File(keystorePath!!).isAbsolute) {
+                    File(keystorePath)
                 } else {
                     rootProject.file(keystorePath)
                 }
