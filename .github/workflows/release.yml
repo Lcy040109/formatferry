@@ -236,6 +236,14 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - name: 判断是否正式版（预发布不打 latest）
+        run: |
+          # tag 名含 '-'（如 v0.2.0-rc.1）视为预发布，latest 标签只跟随正式版。
+          if [[ "${GITHUB_REF_NAME}" == *-* ]]; then
+            echo "ENABLE_LATEST=false" >> "$GITHUB_ENV"
+          else
+            echo "ENABLE_LATEST=true" >> "$GITHUB_ENV"
+          fi
       - uses: docker/metadata-action@v5
         id: meta
         with:
@@ -243,7 +251,7 @@ jobs:
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest
+            type=raw,value=latest,enable=${{ env.ENABLE_LATEST }}
       - uses: docker/build-push-action@v6
         with:
           context: .
