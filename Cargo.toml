@@ -12,7 +12,7 @@ members = [
 [workspace.package]
 version = "0.2.0-rc.2"
 edition = "2021"
-license = "GPL-3.0-or-later"
+license = "LicenseRef-MIT-No-Claude"
 
 [workspace.dependencies]
 formatferry-core = { path = "crates/core" }

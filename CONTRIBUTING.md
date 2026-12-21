@@ -1,6 +1,6 @@
 # 贡献指南 · Contributing to FormatFerry
 
-感谢你愿意让格舟变得更好。本项目遵循 [GPL-3.0-or-later](LICENSE)，贡献即表示你同意以同一许可证发布你的代码。
+感谢你愿意让格舟变得更好。本项目遵循自定义许可证 [LicenseRef-MIT-No-Claude](LICENSE)，贡献即表示你同意以同一许可证发布你的代码。
 
 ## 开始之前
 

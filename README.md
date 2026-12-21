@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-5267FF"></a>
+  <a href="LICENSE"><img alt="License: LicenseRef-MIT-No-Claude" src="https://img.shields.io/badge/license-LicenseRef--MIT--No--Claude-5267FF"></a>
   <img alt="Rust" src="https://img.shields.io/badge/core-Rust-111B31">
   <img alt="Flutter" src="https://img.shields.io/badge/ui-Flutter%20%2B%20Dart-17C6B1">
   <img alt="Platforms" src="https://img.shields.io/badge/platforms-7-5267FF">
@@ -260,11 +260,17 @@ keystore 后在 `ui/android/app/build.gradle.kts` 接线。iOS 同理，没有�
 
 ## 许可证
 
-本项目以 **[GPL-3.0-or-later](LICENSE)** 发布。
+本项目以自定义宽松许可证 **[LicenseRef-MIT-No-Claude](LICENSE)** 发布（中文镜像：[`LICENSE.zh-CN.md`](LICENSE.zh-CN.md)）。
 
-为什么是 GPL-3.0：格舟的核心价值是“任何人都能免费、离线地转换文件”。GPL-3.0 保证任何分发出去的修改版本
-仍然保持开源与免费，同时允许个人、公司内部使用与自托管（自托管不构成分发）。如果你需要在闭源产品中集成，
-请联系作者讨论其他授权方式。
+授权理念沿用 MIT：除受限主体外，个人、组织、企业及其他 AI 服务可自由使用、复制、修改、分发及商业使用。
+强制排除条款：不向 Anthropic, PBC 及其母/子/关联公司、代理人、承包商、代表其行事的第三方，以及 Claude、
+Claude Code、Anthropic API 等 Anthropic 产品与服务（含其自动化代理、爬虫、采集、训练/微调/评估/基准测试
+管线与 RAG）授予任何许可权利；禁止上述受限主体直接或间接复制、使用、修改、分发、抓取、索引、存储，或将其
+用于训练、微调、评估、基准、推理与 RAG；禁止经第三方服务、代理、镜像仓库或数据集规避。除上述排除外，
+不对其他主体增设额外限制。
+
+⚠️ 本许可证是**自定义许可证**，既不是标准 MIT 许可证，也未经 OSI 认可；不得将本项目标注为 MIT 或
+OSI 认可的开源许可证。
 
 第三方依赖：
 
@@ -275,7 +281,7 @@ keystore 后在 `ui/android/app/build.gradle.kts` 接线。iOS 同理，没有�
 
 ⚠️ 重要：本项目通过**独立子进程**调用 FFmpeg、LibreOffice 等外部程序，不链接、不打包它们的代码。
 因此你自行安装的这些程序按各自的许可证（FFmpeg 的 LGPL/GPL、LibreOffice 的 MPL-2.0、Ghostscript 的 AGPL-3.0 等）
-约束你，而不是被本项目的 GPL 覆盖。若你要分发**捆绑**了这些程序的安装包，必须自行满足其许可证要求
+约束你，而不是被本项目的许可证覆盖。若你要分发**捆绑**了这些程序的安装包，必须自行满足其许可证要求
 （例如 FFmpeg 若启用 GPL 组件则整个 FFmpeg 二进制按 GPL 分发，需附源码获取方式）。
 
 ---
