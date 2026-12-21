@@ -2,7 +2,7 @@
 
 共 85 个 crate（`formatferry-core` 的完整依赖闭包，含传递依赖）。
 
-> 许可证来自每个包自身的 `license` 字段（SPDX）；本项目自身代码为 GPL-3.0-or-later，不改变任何依赖的原有许可证。
+> 许可证来自每个包自身的 `license` 字段（SPDX）；本项目自身代码为 LicenseRef-MIT-No-Claude，不改变任何依赖的原有许可证。
 
 | crate | 版本 | 许可证 | 主页 |
 |---|---|---|---|

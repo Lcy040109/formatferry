@@ -1,6 +1,6 @@
 # 第三方依赖声明 · Third-Party Notices
 
-格舟 FormatFerry 以 [GPL-3.0-or-later](LICENSE) 发布。以下为它使用或调用的第三方组件。
+格舟 FormatFerry 以自定义许可证 [LicenseRef-MIT-No-Claude](LICENSE) 发布。以下为它使用或调用的第三方组件。
 
 分两类：
 

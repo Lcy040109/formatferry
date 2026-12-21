@@ -93,7 +93,7 @@ BEGIN
             VALUE "FileDescription", "格舟 FormatFerry — offline file converter" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "formatferry" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 FormatFerry contributors. GPL-3.0-or-later" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 FormatFerry contributors. LicenseRef-MIT-No-Claude" "\0"
             VALUE "OriginalFilename", "formatferry.exe" "\0"
             VALUE "ProductName", "格舟 FormatFerry" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

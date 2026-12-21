@@ -2,6 +2,13 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## Unreleased
+
+### 许可证切换
+- 项目自有源码许可证由 GPL-3.0-or-later 切换为自定义许可证 **LicenseRef-MIT-No-Claude**：沿用 MIT 宽松授权（自由使用、复制、修改、分发、商业使用），但强制排除 Anthropic, PBC 及其关联主体与 Claude、Claude Code、Anthropic API 等产品服务及其训练/微调/评估/基准/RAG 管线，禁止受限主体直接或间接使用、复制、修改、分发、抓取、索引、存储或用于上述用途，禁止经第三方规避。
+- 新增中文镜像 `LICENSE.zh-CN.md`；同步更新 `Cargo.toml`、`ui/pubspec.yaml`、README / README_EN、贡献指南、第三方声明与 `docs/licenses.md` 的许可证元数据。
+- 第三方依赖与外部程序（FFmpeg / LibreOffice / Pandoc / Ghostscript / poppler / Tesseract / ImageMagick 等）保留各自原有许可证，不受本次变更影响。
+
 ## 0.2.0-rc.2 — 预发布候选（2026-12-20）
 
 > 预发布（Release Candidate），供测试反馈；非正式稳定版。本候选在 rc.1 基础上并入 Android 签名接线与浏览器内 WASM 纯 Rust 子集。

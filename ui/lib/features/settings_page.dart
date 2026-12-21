@@ -339,7 +339,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       applicationName: 'FormatFerry',
                       applicationVersion: caps?.version ?? '',
                       applicationLegalese:
-                          'Offline-first converter · MIT licensed third-party components',
+                          'Offline-first converter · Source code: LicenseRef-MIT-No-Claude; third-party components under their own licenses.',
                     ),
                     icon: const Icon(Icons.description_outlined, size: 16),
                     label: Text(t.licenses),

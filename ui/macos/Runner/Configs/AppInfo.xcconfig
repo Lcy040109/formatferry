@@ -11,4 +11,4 @@ PRODUCT_NAME = 格舟
 PRODUCT_BUNDLE_IDENTIFIER = app.formatferry.formatferry
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 格舟 FormatFerry contributors. GPL-3.0-or-later.
+PRODUCT_COPYRIGHT = Copyright © 2026 格舟 FormatFerry contributors. LicenseRef-MIT-No-Claude.

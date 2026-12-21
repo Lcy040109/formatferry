@@ -2,6 +2,7 @@ name: formatferry
 description: "FormatFerry — offline-first file conversion for every platform."
 publish_to: 'none'
 version: 0.2.0-rc.2+3
+license: LicenseRef-MIT-No-Claude
 
 environment:
   sdk: ^3.9.0

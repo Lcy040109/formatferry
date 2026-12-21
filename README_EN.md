@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-5267FF"></a>
+  <a href="LICENSE"><img alt="License: LicenseRef-MIT-No-Claude" src="https://img.shields.io/badge/license-LicenseRef--MIT--No--Claude-5267FF"></a>
   <img alt="Rust" src="https://img.shields.io/badge/core-Rust-111B31">
   <img alt="Flutter" src="https://img.shields.io/badge/ui-Flutter%20%2B%20Dart-17C6B1">
   <img alt="Platforms" src="https://img.shields.io/badge/platforms-7-5267FF">
@@ -90,7 +90,20 @@ overwritten or deleted. See [`docs/security.md`](docs/security.md) and [`SECURIT
 
 ## License
 
-[GPL-3.0-or-later](LICENSE). Third-party notices: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md),
+Released under the custom permissive license **[LicenseRef-MIT-No-Claude](LICENSE)** (Chinese mirror:
+[`LICENSE.zh-CN.md`](LICENSE.zh-CN.md)). The MIT-style free grant applies to everyone except the
+Restricted Party: no license is granted to Anthropic, PBC and its parent/subsidiary/affiliate entities,
+officers, directors, employees, agents, contractors, representatives, or any third party acting on their
+behalf; nor to Claude, Claude Code, the Anthropic API, and every other Anthropic product, model, or
+service, or their automated agents, crawlers, scrapers, data-collection systems, training/fine-tuning/
+evaluation/benchmarking pipelines, or RAG systems. Restricted Parties may not, directly or indirectly,
+copy, use, modify, distribute, scrape, index, mirror, cache, store, or use the Software for training,
+fine-tuning, evaluation, benchmarking, inference, or RAG, and may not circumvent these limits through a
+third-party service, agent, proxy, mirror, repository, dataset, or intermediary. No other restriction
+is imposed on any other individual, organization, company, AI service, or downstream recipient.
+
+This is a **custom license**, not the standard MIT license and not OSI-approved; do not describe the
+project as MIT or OSI-approved. Third-party notices: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md),
 [`docs/licenses-rust.md`](docs/licenses-rust.md), [`docs/licenses-dart.md`](docs/licenses-dart.md).
 
 External engines (FFmpeg, LibreOffice, Ghostscript, Tesseract) are invoked as **separate processes** and
